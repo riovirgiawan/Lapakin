@@ -1,6 +1,6 @@
 # TASKS — LAPAKIN
 
-**Status:** Draft pembagian awal. Ketua dan seluruh anggota harus mengonfirmasi sebelum mulai coding.
+**Status:** Pembagian tugas telah disepakati oleh ketua dan seluruh anggota kelompok. Setiap anggota bertanggung jawab menyelesaikan tugas sesuai modul yang telah ditentukan.
 
 ## Aturan Task
 - Satu task memiliki satu penanggung jawab utama.

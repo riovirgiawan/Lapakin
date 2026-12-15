@@ -1,6 +1,6 @@
 # ARCHITECTURE — LAPAKIN
 
-**Status:** Draft awal; kontrak teknis harus disepakati sebelum coding fitur.
+**Status:** Arsitektur dan kontrak teknis telah disepakati oleh seluruh anggota kelompok dan menjadi acuan dalam pengembangan aplikasi Lapakin.
 
 ## 1. Prinsip Arsitektur
 Lapakin menggunakan pola:

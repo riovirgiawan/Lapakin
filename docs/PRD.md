@@ -179,12 +179,12 @@ Produk dapat dinyatakan memenuhi tujuan awal apabila:
 - Seluruh alur utama diuji pada perangkat Android.
 
 ## 12. Persetujuan
-PRD ini berstatus draft sampai ditinjau dan disetujui seluruh anggota kelompok.
+PRD ini telah ditinjau dan disetujui oleh seluruh anggota kelompok. Dengan demikian, dokumen ini ditetapkan sebagai acuan resmi dalam pengembangan aplikasi Lapakin. Setiap perubahan terhadap kebutuhan dan ruang lingkup aplikasi selanjutnya harus dibahas dan disepakati bersama oleh seluruh anggota kelompok.
 
 | Peran | Nama | Status |
 |---|---|---|
-| Ketua | [Nama] | Belum disetujui |
-| Anggota 2 | [Nama] | Belum disetujui |
-| Anggota 3 | [Nama] | Belum disetujui |
-| Anggota 4 | [Nama] | Belum disetujui |
-| Anggota 5 | [Nama] | Belum disetujui |
+| Ketua | [Md. Pradiptha Pradnyaswari] | Disetujui |
+| Anggota 2 | Kadek Ayu Aulia | Disetujui |
+| Anggota 3 | I Gusti Ayu Putu Jelantik | Disetujui |
+| Anggota 4 | Kadek Martini Aristianti | Disetujui |
+| Anggota 5 | Gede Rio Virgiawan Saputra | Disetujui |
