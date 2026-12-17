@@ -124,3 +124,54 @@ AI Agent WAJIB membantu menjaga agar seluruh persyaratan pengumpulan UAS terpenu
 10. Sebelum menyatakan proyek siap dikumpulkan, periksa kembali seluruh persyaratan worksheet. Laporkan kekurangan yang masih ada secara jujur.
 
 AI Agent tidak boleh menganggap suatu persyaratan selesai hanya karena sudah tercantum dalam dokumen. Penyelesaian harus didukung bukti implementasi, pengujian, atau hasil pengumpulan yang benar-benar tersedia.
+## 11. Konsistensi Desain UI/UX
+
+Seluruh implementasi antarmuka Lapakin WAJIB mengikuti `docs/UI_GUIDELINES.md`.
+
+### 11.1 Identitas Visual
+
+1. Gunakan palet warna Konsep A sebagai standar desain UI/UX Lapakin yang telah disetujui oleh seluruh lima anggota kelompok:
+   - Merah cabai: `#B93824`
+   - Oranye: `#E87932`
+   - Kuning rempah: `#F5B942`
+   - Background krem: `#FFF3E5`
+   - Surface putih: `#FFFFFF`
+   - Teks cokelat: `#4B3025`
+2. Jangan menetapkan warna utama, font, atau gaya visual berbeda secara sepihak.
+3. Gunakan Roboto dan Material Design 3 sebagai standar desain aplikasi.
+4. Pertahankan karakter hangat, modern, minimalis, dan dekat dengan dunia kuliner serta warung lokal.
+5. Seluruh anggota wajib mengikuti standar identitas visual yang telah disepakati dan didokumentasikan dalam `docs/UI_GUIDELINES.md`.
+
+### 11.2 Konsistensi Antarhalaman
+
+1. Seluruh screen Buyer dan Seller harus menggunakan identitas visual yang sama.
+2. Gunakan komponen UI bersama jika tersedia.
+3. Pertahankan konsistensi warna, tipografi, ukuran tombol, input, card, radius, ikon, dan spasi.
+4. Foto produk harus ditampilkan dengan proporsi yang rapi dan tidak terdistorsi.
+5. Navigasi, loading, error, empty state, dan status pesanan harus konsisten.
+6. Jangan membuat ulang komponen yang sudah tersedia tanpa alasan teknis yang jelas.
+
+### 11.3 Implementasi Tema
+
+1. Tema global dikelola melalui `lib/core/theme/`.
+2. Komponen UI bersama dikelola melalui `lib/shared/widgets/`.
+3. Hindari hardcode warna dan ukuran yang seharusnya menggunakan konstanta atau tema bersama.
+4. Jika membutuhkan variasi komponen, gunakan parameter agar konsistensi tetap terjaga.
+5. Perubahan tema atau komponen global harus mempertimbangkan dampaknya terhadap seluruh screen.
+
+### 11.4 Perubahan Desain
+
+1. Perubahan identitas visual dan standar global harus dibahas bersama.
+2. Perubahan yang telah disepakati wajib dicatat pada `docs/UI_GUIDELINES.md`.
+3. Jangan mengubah desain modul anggota lain secara sepihak.
+4. Implementasi harus tetap memperhatikan keterbacaan, aksesibilitas, responsivitas, dan fungsi aplikasi.
+5. Desain tidak boleh mengorbankan keamanan atau validasi proses bisnis.
+
+### 11.5 Pemeriksaan UI
+
+Sebelum task UI dinyatakan selesai:
+1. Periksa kesesuaian dengan `docs/UI_GUIDELINES.md`.
+2. Periksa tampilan pada HP Android.
+3. Periksa kondisi normal, loading, error, dan data kosong jika relevan.
+4. Pastikan navigasi dan interaksi berfungsi.
+5. Catat hasil pengujian sebenarnya dalam AI Log dan dokumentasi task.

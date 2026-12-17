@@ -1,11 +1,11 @@
-# TASKS — LAPAKIN
+﻿# TASKS 		— LAPAKIN
 
-**Status:** Rancangan awal pembagian tugas yang disusun oleh ketua kelompok. Pembagian tugas, ruang lingkup file, dependensi, dan kriteria pengujian perlu ditinjau serta disepakati oleh seluruh anggota kelompok sebelum implementasi dimulai.
+**Status:** Pembagian tugas dan tanggung jawab teknis telah dibahas dan disetujui oleh seluruh lima anggota kelompok pada 17 Desember 2026. Status pengerjaan setiap task mengikuti progres implementasi dan bukti pengujian masing-masing anggota.
 
 ## 1. Aturan Task
 
 1. Setiap task memiliki satu penanggung jawab utama.
-2. Pembagian anggota di bawah merupakan usulan awal dan belum menjadi keputusan final kelompok.
+2. Pembagian anggota, penanggung jawab utama, dan ruang lingkup task telah disepakati oleh seluruh anggota kelompok. Perubahan pembagian harus dikoordinasikan dan disetujui bersama.
 3. Task hanya dapat dimulai jika dependensi dan kontrak integrasi yang diperlukan sudah disepakati dan tersedia.
 4. Setiap task dikerjakan secara bertahap dan tidak mengambil alih tanggung jawab modul anggota lain.
 5. File yang tercantum merupakan rencana file yang akan dibuat atau diubah, bukan berarti file tersebut sudah tersedia.
@@ -16,13 +16,17 @@
 ## 2. Anggota 1 — Auth, Role, Profil, dan Navigasi
 
 ### T01 — Supabase Auth
+**Status saat ini: REVIEW**
+
 **Ruang lingkup file:**
 - `lib/core/config/supabase_config.dart`
-- `lib/repositories/auth_repository.dart`
-- `lib/providers/auth_provider.dart`
-- `lib/screens/auth/login_screen.dart`
+- `lib/features/auth/data/auth_repository.dart`
+- `lib/features/auth/providers/auth_provider.dart`
+- `lib/features/auth/presentation/screens/login_screen.dart`
+- `lib/shared/widgets/app_button.dart`
+- `lib/shared/widgets/app_text_field.dart`
 
-**Hasil yang diharapkan:** Pengguna dapat login dan logout melalui Supabase Auth.
+**Hasil yang diharapkan:** Pengguna dapat login dan logout melalui Supabase Auth. Aplikasi dapat mengetahui status autentikasi pengguna.
 
 **Kriteria pengujian:**
 - Login dengan akun valid berhasil.
@@ -34,15 +38,15 @@
 **Dependensi:** Konfigurasi Supabase dan kontrak autentikasi.
 
 ### T02 — Registrasi Buyer/Seller
+**Status saat ini: REVIEW**
 
 **Ruang lingkup file:**
-- `lib/screens/auth/register_screen.dart`
-- `lib/repositories/auth_repository.dart`
-- `lib/providers/auth_provider.dart`
-- `lib/models/profile.dart`
-- Backend Supabase: migration dan trigger pembuatan profil jika menjadi tanggung jawab task ini.
+- `lib/features/auth/presentation/screens/register_screen.dart`
+- `lib/features/auth/data/auth_repository.dart`
+- `lib/features/auth/providers/auth_provider.dart`
+- `supabase/migrations/20261217041259_create_profiles_table.sql`
 
-**Hasil yang diharapkan:** Pengguna dapat mendaftar sebagai Buyer atau Seller. Pilihan role saat registrasi disimpan pada profil yang dibuat melalui mekanisme backend tepercaya.
+**Hasil yang diharapkan:** Pengguna dapat mendaftar sebagai Buyer atau Seller. Pilihan role disimpan pada profil yang dibuat melalui trigger database.
 
 **Kriteria pengujian:**
 - Registrasi Buyer menghasilkan profil dengan role `buyer`.
@@ -51,39 +55,48 @@
 - Satu akun Seller hanya dapat memiliki satu warung.
 - Validasi input dan email yang sudah digunakan ditangani.
 - Profil dibuat otomatis setelah akun Auth berhasil dibuat melalui trigger database.
-- Jika pembuatan profil gagal, proses registrasi tidak menghasilkan akun tanpa profil.
-- Pengguna tidak dapat mengubah role sendiri melalui UI maupun pembaruan data profil biasa.
+- Pengguna tidak dapat mengubah role sendiri melalui UI maupun pembaruan profil biasa.
 
-**Dependensi:** T01, kontrak tabel `profiles`, migration dan trigger pembuatan profil, serta kebijakan RLS profil.
+**Dependensi:** T01, kontrak tabel `profiles`, migration, trigger pembuatan profil, dan kebijakan RLS profil.
 
 ### T03 — Profil Pengguna
-**Ruang lingkup file:**
-- `lib/screens/buyer/profile_screen.dart`
-- `lib/repositories/profile_repository.dart`
-- `lib/providers/profile_provider.dart`
-- `lib/models/profile.dart`
+**Status saat ini: IN_PROGRESS**
 
-**Hasil yang diharapkan:** Buyer dapat melihat dan memperbarui informasi profil miliknya.
+**Ruang lingkup file:**
+- `lib/features/profile/data/profile_repository.dart`
+- `lib/features/profile/providers/profile_provider.dart`
+- `lib/features/profile/presentation/screens/profile_screen.dart`
+
+**Hasil yang diharapkan:** Buyer dan Seller dapat melihat serta memperbarui nama lengkap profil miliknya. Email dan role tidak dapat diubah melalui fitur Edit Profil.
 
 **Kriteria pengujian:**
 - Profil pengguna yang login ditampilkan dengan benar.
-- Perubahan profil tersimpan dan dapat dibaca kembali.
-- Validasi data tidak valid ditampilkan.
+- Nama, email, dan role sesuai dengan akun yang login.
+- Nama wajib diisi.
+- Nama minimal 3 karakter.
+- Perubahan nama tersimpan dan dapat dibaca kembali.
+- Email dan role tidak berubah ketika nama diperbarui.
+- Perubahan nama tetap tersimpan setelah logout dan login kembali.
 - Pengguna tidak dapat membaca atau mengubah profil pengguna lain.
 
 **Dependensi:** T01, T02, dan kontrak tabel profil.
 
 ### T04 — Role dan Navigasi
+**Status saat ini: IN_PROGRESS**
+
 **Ruang lingkup file:**
 - `lib/main.dart`
-- `lib/core/`
-- `lib/providers/auth_provider.dart`
-- `lib/screens/`
+- `lib/features/guest/presentation/screens/guest_home_screen.dart`
+- `lib/features/buyer/presentation/screens/buyer_home_screen.dart`
+- `lib/features/seller/presentation/screens/seller_dashboard_screen.dart`
+- `lib/features/auth/presentation/screens/login_screen.dart`
+- `lib/features/profile/presentation/screens/profile_screen.dart`
+- `lib/core/theme/`
 
 **Hasil yang diharapkan:** Guest, Buyer, dan Seller diarahkan ke halaman sesuai hak aksesnya.
 
 **Kriteria pengujian:**
-- Guest dapat membuka katalog.
+- Guest dapat membuka halaman awal Guest.
 - Guest yang melakukan checkout diarahkan ke login/registrasi.
 - Buyer diarahkan ke area Buyer.
 - Seller diarahkan ke area Seller.
@@ -91,16 +104,15 @@
 - Sesi yang berakhir ditangani dengan benar.
 
 **Dependensi:** T01–T03 dan kontrak role serta navigasi.
-
 ## 3. Anggota 2 — Marketplace dan Keranjang
 
-### T05 — Etalase Multi-Warung
+### T05 		— Etalase Multi-Warung
 
 **Ruang lingkup file:**
-- `lib/screens/buyer/storefront/storefront_screen.dart`
-- `lib/repositories/store_repository.dart`
-- `lib/providers/store_provider.dart`
-- `lib/models/store.dart`
+- `lib/features/marketplace/presentation/screens/storefront_screen.dart`
+- `lib/features/marketplace/data/marketplace_repository.dart`
+- `lib/features/marketplace/providers/marketplace_provider.dart`
+- `lib/shared/models/store.dart`
 - Backend Supabase: migration tabel `stores` dan kebijakan akses katalog publik sesuai pembagian tanggung jawab database.
 
 **Hasil yang diharapkan:** Guest dan Buyer dapat melihat daftar warung yang tersedia untuk transaksi tanpa harus login.
@@ -115,16 +127,14 @@
 
 **Dependensi:** Kontrak model `stores`, relasi `stores.owner_id` dengan `profiles.id`, migration tabel `stores`, RLS katalog publik, dan aturan kepemilikan warung.
 
-### T06 — Detail Warung dan Produk
+### T06 		— Detail Warung dan Produk
 **Ruang lingkup file:**
-- `lib/screens/buyer/storefront/store_detail_screen.dart`
-- `lib/screens/buyer/storefront/product_detail_screen.dart`
-- `lib/repositories/store_repository.dart`
-- `lib/repositories/product_repository.dart`
-- `lib/providers/store_provider.dart`
-- `lib/providers/product_provider.dart`
-- `lib/models/store.dart`
-- `lib/models/product.dart`
+- `lib/features/marketplace/presentation/screens/store_detail_screen.dart`
+- `lib/features/marketplace/presentation/screens/product_detail_screen.dart`
+- `lib/features/marketplace/data/marketplace_repository.dart`
+- `lib/features/marketplace/providers/marketplace_provider.dart`
+- `lib/shared/models/store.dart`
+- `lib/shared/models/product.dart`
 
 **Hasil yang diharapkan:** Pengguna dapat melihat detail warung dan produk beserta harga jual dan ketersediaannya.
 
@@ -137,11 +147,12 @@
 
 **Dependensi:** T05 dan kontrak model product/store.
 
-### T07 — Pencarian dan Filter
+### T07 		— Pencarian dan Filter
 **Ruang lingkup file:**
-- `lib/screens/buyer/storefront/`
-- `lib/providers/product_provider.dart`
-- `lib/repositories/product_repository.dart`
+- `lib/features/marketplace/presentation/`
+- `lib/features/marketplace/providers/marketplace_provider.dart`
+- `lib/features/marketplace/data/marketplace_repository.dart`
+- `lib/shared/models/product.dart`
 
 **Hasil yang diharapkan:** Pengguna dapat mencari dan menyaring produk.
 
@@ -154,14 +165,16 @@
 
 **Dependensi:** T05, T06, dan kontrak pencarian/filter.
 
-### T08 — Keranjang Lokal Multi-Warung
+### T08 		— Keranjang Lokal Multi-Warung
 
 **Ruang lingkup file:**
-- `lib/screens/buyer/cart/cart_screen.dart`
-- `lib/models/cart_item.dart`
-- `lib/repositories/cart_repository.dart`
-- `lib/providers/cart_provider.dart`
-- `lib/core/services/local_cart_service.dart` (jika diperlukan)
+- `lib/features/cart/presentation/screens/cart_screen.dart`
+- `lib/features/cart/data/models/cart_item.dart`
+- `lib/features/cart/data/cart_repository.dart`
+- `lib/features/cart/providers/cart_provider.dart`
+- `lib/core/services/local_cart_service.dart`
+- `lib/shared/models/product.dart`
+- `lib/shared/models/store.dart`
 
 **Hasil yang diharapkan:** Guest dan Buyer dapat mengelola keranjang multi-warung. Keranjang Guest disimpan secara lokal menggunakan SharedPreferences, sedangkan keranjang Buyer disimpan di Supabase.
 
@@ -179,34 +192,38 @@
 
 **Dependensi:** T05, T06, T09, kontrak model cart/product/store, serta mekanisme SharedPreferences dan sinkronisasi keranjang.
 
-## 4. Anggota 3 — Checkout dan Buyer Orders
+## 4. Anggota 3 		— Checkout dan Buyer Orders
 
-### T09 — Checkout Multi-Warung
+### T09 		— Checkout Multi-Warung
 **Ruang lingkup file:**
-- `lib/screens/buyer/checkout/checkout_screen.dart`
-- `lib/models/checkout_group.dart`
-- `lib/repositories/checkout_repository.dart`
-- `lib/providers/checkout_provider.dart`
+- `lib/features/checkout/presentation/screens/checkout_screen.dart`
+- `lib/features/checkout/data/models/checkout_group.dart`
+- `lib/features/checkout/data/checkout_repository.dart`
+- `lib/features/checkout/providers/checkout_provider.dart`
+- `lib/shared/models/order.dart`
+- `lib/shared/models/order_item.dart`
 
 **Hasil yang diharapkan:** Buyer dapat checkout item terpilih dari beberapa warung dalam satu kelompok checkout yang menghasilkan pesanan terpisah untuk setiap warung.
 
 **Kriteria pengujian:**
 - Buyer dapat memilih sebagian item keranjang.
 - Harga dan stok diperiksa ulang sebelum pesanan dibuat.
-- Perubahan harga atau stok tidak sesuai diberitahukan kepada Buyer.
 - Satu checkout menghasilkan kelompok checkout dan pesanan per warung.
 - Kegagalan transaksi tidak menghasilkan pesanan parsial atau data tidak konsisten.
 - Item keranjang hanya dihapus setelah checkout berhasil; item yang tidak dipilih tetap ada.
+- Jika harga produk berubah sejak dimasukkan ke keranjang, Buyer harus diberi tahu dan diminta menyetujui harga terbaru sebelum checkout dilanjutkan.
+- Jika stok tidak mencukupi, Buyer harus dapat menyesuaikan jumlah atau menghapus item terkait sebelum checkout dilanjutkan.
 
 **Dependensi:** T08, kontrak checkout group/order, serta mekanisme transaksi atomik backend.
 
-### T10 — Pickup, Delivery, dan Pembayaran
+### T10 		— Pickup, Delivery, dan Pembayaran
 
 **Ruang lingkup file:**
-- `lib/screens/buyer/checkout/`
-- `lib/models/order.dart`
-- `lib/providers/checkout_provider.dart`
-- `lib/repositories/checkout_repository.dart`
+- `lib/features/checkout/presentation/`
+- `lib/features/checkout/data/checkout_repository.dart`
+- `lib/features/checkout/providers/checkout_provider.dart`
+- `lib/shared/models/order.dart`
+- Backend Supabase: RPC konfirmasi pembayaran dan validasi metode pengambilan/pengiriman.
 
 **Hasil yang diharapkan:** Buyer dapat memilih Pickup atau Delivery sesuai ketersediaan layanan warung. Pembayaran menggunakan tunai, dengan konfirmasi penerimaan pembayaran dilakukan oleh Seller.
 
@@ -225,11 +242,12 @@
 
 **Dependensi:** T09, T11, T14, kontrak order, pengaturan Delivery Seller, mekanisme perhitungan ongkir, dan RPC pembayaran.
 
-### T11 — Lokasi dan Peta
+### T11 		— Lokasi dan Peta
 **Ruang lingkup file:**
-- `lib/screens/buyer/checkout/delivery_location_screen.dart`
+- `lib/features/checkout/presentation/screens/delivery_location_screen.dart`
+- `lib/features/checkout/providers/checkout_provider.dart`
 - `lib/core/services/location_service.dart`
-- `lib/providers/checkout_provider.dart`
+- `lib/shared/models/order.dart`
 
 **Hasil yang diharapkan:** Buyer dapat menentukan lokasi tujuan Delivery melalui GPS atau pemilihan lokasi pada peta.
 
@@ -242,13 +260,14 @@
 
 **Dependensi:** T10, kontrak koordinat, serta keputusan teknologi peta.
 
-### T12 — Riwayat dan Detail Pesanan Buyer
+### T12 		— Riwayat dan Detail Pesanan Buyer
 **Ruang lingkup file:**
-- `lib/screens/buyer/orders/order_history_screen.dart`
-- `lib/screens/buyer/orders/order_detail_screen.dart`
-- `lib/models/order.dart`
-- `lib/repositories/order_repository.dart`
-- `lib/providers/order_provider.dart`
+- `lib/features/buyer_orders/presentation/screens/order_history_screen.dart`
+- `lib/features/buyer_orders/presentation/screens/order_detail_screen.dart`
+- `lib/features/buyer_orders/data/order_repository.dart`
+- `lib/features/buyer_orders/providers/order_provider.dart`
+- `lib/shared/models/order.dart`
+- `lib/shared/models/order_item.dart`
 
 **Hasil yang diharapkan:** Buyer dapat melihat riwayat, detail, dan status setiap pesanan.
 
@@ -262,14 +281,15 @@
 
 **Dependensi:** T09, kontrak order/status, dan aturan pembatalan yang disepakati.
 
-## 5. Anggota 4 — Dashboard dan Manajemen Warung
+## 5. Anggota 4 		— Dashboard dan Manajemen Warung
 
-### T13 — Dashboard dan Profil Warung
+### T13 		— Dashboard dan Profil Warung
 **Ruang lingkup file:**
-- `lib/screens/seller/dashboard/seller_dashboard_screen.dart`
-- `lib/screens/seller/store/store_profile_screen.dart`
-- `lib/repositories/store_repository.dart`
-- `lib/providers/store_provider.dart`
+- `lib/features/seller/presentation/screens/seller_dashboard_screen.dart`
+- `lib/features/store/presentation/screens/store_profile_screen.dart`
+- `lib/features/store/data/store_repository.dart`
+- `lib/features/store/providers/store_provider.dart`
+- `lib/shared/models/store.dart`
 
 **Hasil yang diharapkan:** Seller dapat melihat dashboard dan mengelola informasi warung miliknya.
 
@@ -279,16 +299,21 @@
 - Seller dapat memperbarui informasi warung.
 - Satu Seller tidak dapat membuat atau memiliki warung kedua.
 - Seller tidak dapat mengelola warung milik pengguna lain.
+- Seller dapat mengaktifkan atau menonaktifkan warung miliknya.
+- Warung yang dinonaktifkan tidak ditawarkan untuk transaksi baru.
+- Penonaktifan warung tidak menghapus produk, pesanan, maupun riwayat transaksi.
+- Hanya pemilik warung yang dapat mengubah status aktif warung.
 
 **Dependensi:** T01, T02, model store, dan aturan kepemilikan warung.
 
-### T14 — Pengaturan Delivery dan Lokasi Warung
+### T14 		— Pengaturan Delivery dan Lokasi Warung
 
 **Ruang lingkup file:**
-- `lib/screens/seller/store/store_settings_screen.dart`
+- `lib/features/store/presentation/screens/store_settings_screen.dart`
+- `lib/features/store/data/store_repository.dart`
+- `lib/features/store/providers/store_provider.dart`
 - `lib/core/services/location_service.dart`
-- `lib/repositories/store_repository.dart`
-- `lib/providers/store_provider.dart`
+- `lib/shared/models/store.dart`
 
 **Hasil yang diharapkan:** Seller dapat mengatur layanan Delivery, menentukan koordinat warung, dan menetapkan tarif per kilometer. Pickup tetap tersedia sebagai pilihan pemenuhan pesanan.
 
@@ -306,15 +331,15 @@
 
 **Dependensi:** T13, T11, kontrak model store, kolom `latitude`, `longitude`, `delivery_enabled`, `delivery_fee_per_km`, serta RLS kepemilikan warung.
 
-### T15 — Katalog dan Foto Produk
+### T15 		— Katalog dan Foto Produk
 
 **Ruang lingkup file:**
-- `lib/screens/seller/products/product_list_screen.dart`
-- `lib/screens/seller/products/product_form_screen.dart`
-- `lib/repositories/product_repository.dart`
-- `lib/providers/product_provider.dart`
-- `lib/models/product.dart`
-- Backend Supabase: migration tabel `products`, konfigurasi Storage, dan Storage policy sesuai pembagian tanggung jawab database.
+- `lib/features/products/presentation/screens/product_list_screen.dart`
+- `lib/features/products/presentation/screens/product_form_screen.dart`
+- `lib/features/products/data/product_repository.dart`
+- `lib/features/products/providers/product_provider.dart`
+- `lib/shared/models/product.dart`
+- Backend Supabase: migration tabel `products`, konfigurasi Storage, dan kebijakan akses foto produk.
 
 **Hasil yang diharapkan:** Seller dapat menambah, mengubah, melihat, dan menghapus atau menonaktifkan produk sesuai aturan retensi transaksi, termasuk mengelola foto produk.
 
@@ -333,15 +358,15 @@
 
 **Dependensi:** T13, kontrak model `products`, migration tabel produk, Storage policy, RLS produk, serta konfigurasi bucket yang ditetapkan pada arsitektur.
 
-### T16 — Manajemen Stok dan Notifikasi
+### T16 		— Manajemen Stok dan Notifikasi
 
 **Ruang lingkup file:**
-- `lib/screens/seller/inventory/inventory_screen.dart`
-- `lib/repositories/inventory_repository.dart`
-- `lib/providers/inventory_provider.dart`
-- `lib/models/stock_movement.dart`
+- `lib/features/inventory/presentation/screens/inventory_screen.dart`
+- `lib/features/inventory/data/inventory_repository.dart`
+- `lib/features/inventory/data/models/stock_movement.dart`
+- `lib/features/inventory/providers/inventory_provider.dart`
 - `lib/core/services/notification_service.dart`
-- Backend Supabase: migration `stock_movements`, `device_tokens`, `notification_events`, RLS, dan integrasi notifikasi sesuai pembagian tanggung jawab database.
+- Backend Supabase: migration `stock_movements`, `device_tokens`, `notification_events`, RLS, dan integrasi notifikasi.
 
 **Hasil yang diharapkan:** Seller dapat melihat stok, mengatur stok minimum, menelusuri perubahan stok, dan menerima notifikasi ketika stok produk rendah.
 
@@ -349,10 +374,11 @@
 - Seller hanya dapat melihat dan mengelola stok produk warung miliknya.
 - Stok tidak boleh bernilai negatif.
 - Seller dapat mengatur batas minimum stok.
-- Perubahan stok manual tercatat pada `stock_movements`.
+- Perubahan stok manual dilakukan melalui mekanisme backend tepercaya dan tercatat pada `stock_movements`.
 - Pergerakan stok akibat pesanan dikelola melalui mekanisme transaksi backend, bukan pembaruan stok langsung dari aplikasi.
 - Riwayat stok mencatat jenis pergerakan, kuantitas, stok sebelum, stok sesudah, waktu, dan pengguna yang melakukan perubahan.
 - Setiap pergerakan stok memiliki idempotency key agar operasi yang sama tidak tercatat atau diterapkan berulang.
+- Perubahan stok dan pencatatan `stock_movements` berlangsung dalam satu transaksi atomik; kegagalan pencatatan membatalkan perubahan stok.
 - Kondisi stok rendah menghasilkan event notifikasi melalui mekanisme server tepercaya.
 - Token FCM perangkat dikelola melalui `device_tokens`.
 - `notification_events` hanya dapat dibuat dan diperbarui oleh proses server tepercaya; pengguna hanya dapat membaca event miliknya.
@@ -361,14 +387,14 @@
 
 **Dependensi:** T13, T15, T19, kontrak tabel stok dan notifikasi, RLS, RPC pengelolaan stok, serta integrasi Supabase Edge Functions dan FCM.
 
-## 6. Anggota 5 — Pesanan Seller dan Laporan
+## 6. Anggota 5 		— Pesanan Seller dan Laporan
 
-### T17 — Daftar Pesanan Masuk
+### T17 		— Daftar Pesanan Masuk
 **Ruang lingkup file:**
-- `lib/screens/seller/orders/incoming_orders_screen.dart`
-- `lib/repositories/order_repository.dart`
-- `lib/providers/order_provider.dart`
-- `lib/models/order.dart`
+- `lib/features/seller_orders/presentation/screens/incoming_orders_screen.dart`
+- `lib/features/seller_orders/data/seller_order_repository.dart`
+- `lib/features/seller_orders/providers/seller_order_provider.dart`
+- `lib/shared/models/order.dart`
 
 **Hasil yang diharapkan:** Seller dapat melihat pesanan masuk untuk warung miliknya.
 
@@ -381,14 +407,15 @@
 
 **Dependensi:** T09, T13, kontrak order, dan RLS.
 
-### T18 — Detail dan Status Pesanan Seller
+### T18 		— Detail dan Status Pesanan Seller
 
 **Ruang lingkup file:**
-- `lib/screens/seller/orders/seller_order_detail_screen.dart`
-- `lib/repositories/order_repository.dart`
-- `lib/providers/order_provider.dart`
-- `lib/models/order.dart`
-- Backend Supabase: RPC perubahan status pesanan dan konfirmasi pembayaran sesuai pembagian tanggung jawab database.
+- `lib/features/seller_orders/presentation/screens/seller_order_detail_screen.dart`
+- `lib/features/seller_orders/data/seller_order_repository.dart`
+- `lib/features/seller_orders/providers/seller_order_provider.dart`
+- `lib/shared/models/order.dart`
+- `lib/shared/models/order_item.dart`
+- Backend Supabase: RPC perubahan status pesanan dan konfirmasi pembayaran.
 
 **Hasil yang diharapkan:** Seller dapat melihat detail pesanan warung miliknya, memproses pesanan, membatalkan pesanan dengan alasan, serta mengonfirmasi pembayaran tunai sesuai aturan status.
 
@@ -396,7 +423,7 @@
 - Detail item, kuantitas, harga snapshot, dan total sesuai transaksi.
 - Seller hanya dapat mengakses pesanan warung miliknya.
 - Seller dapat memproses pesanan melalui transisi status yang valid.
-- Alur status mengikuti `Menunggu Konfirmasi → Diproses → Siap Diambil` untuk Pickup atau `Dalam Pengantaran` untuk Delivery, kemudian `Selesai`.
+- Alur status mengikuti `Menunggu Konfirmasi 	→ Diproses 	→ Siap Diambil` untuk Pickup atau `Dalam Pengantaran` untuk Delivery, kemudian `Selesai`.
 - Seller dapat membatalkan pesanan pada status `Menunggu Konfirmasi` atau `Diproses` dengan alasan pembatalan wajib.
 - Pembatalan setelah stok dikurangi harus memicu pengembalian stok tepat satu kali melalui transaksi backend.
 - Seller tidak dapat mengubah status ke transisi yang tidak valid.
@@ -408,19 +435,23 @@
 
 **Dependensi:** T17, T19, kontrak `orders` dan `order_items`, aturan status, RPC perubahan status, RPC pembatalan, RPC konfirmasi pembayaran, serta integrasi Buyer Orders.
 
-### T19 — Integrasi Stok dan Transaksi
+### T19 		— Integrasi Stok dan Transaksi
 
 **Ruang lingkup file:**
-- `lib/repositories/inventory_repository.dart`
-- `lib/repositories/order_repository.dart`
-- `lib/models/stock_movement.dart`
-- Backend Supabase:
-  - Migration dan constraint terkait transaksi pesanan dan stok.
-  - RPC checkout, penerimaan pesanan, pembatalan, konfirmasi pembayaran, dan perubahan status sesuai pembagian tanggung jawab.
-  - RLS dan validasi kepemilikan yang diperlukan.
-  - Pengujian transaksi bersamaan dan idempotensi.
+- `supabase/migrations/` untuk RPC checkout, penerimaan pesanan, pengurangan stok, pembatalan, pengembalian stok, constraint, RLS, dan idempotency.
+- Pengujian integrasi transaksi lintas modul sesuai kontrak arsitektur.
+
+Perubahan pada repository Flutter dilakukan oleh pemilik modul masing-masing melalui koordinasi integrasi.
 
 **Hasil yang diharapkan:** Operasi checkout, penerimaan pesanan, perubahan stok, pembatalan, dan pembayaran berjalan secara atomik, aman, konsisten, dan dapat ditelusuri.
+
+
+**Pembagian tanggung jawab integrasi:**
+- Anggota 3 bertanggung jawab atas implementasi Flutter checkout, menyusun kebutuhan RPC checkout, mengintegrasikan pemanggilan RPC pada modulnya, dan menguji alur checkout bersama Anggota 5.
+- Anggota 4 bertanggung jawab atas modul inventory serta integrasi pencatatan dan pengembalian stok pada modulnya.
+- Anggota 5 mengoordinasikan integrasi transaksi backend, validasi status pesanan, RPC penerimaan pesanan, pembatalan, dan konfirmasi pembayaran.
+- Setiap anggota tetap bertanggung jawab menguji dan memahami kode pada modulnya.
+- Perubahan migration, RPC, atau kontrak lintas modul harus dikoordinasikan dan dicatat agar tidak terjadi perubahan yang saling bertentangan.
 
 **Kriteria pengujian:**
 - Checkout membuat satu `checkout_group` dan pesanan terpisah untuk setiap warung dalam satu transaksi atomik.
@@ -441,11 +472,12 @@
 
 **Dependensi:** T09, T16, T17, T18, kontrak database, seluruh RPC terkait, RLS, dan persetujuan integrasi lintas anggota.
 
-### T20 — Laporan Penjualan
+### T20 		— Laporan Penjualan
 **Ruang lingkup file:**
-- `lib/screens/seller/reports/sales_report_screen.dart`
-- `lib/repositories/report_repository.dart`
-- `lib/providers/report_provider.dart`
+- `lib/features/reports/presentation/screens/sales_report_screen.dart`
+- `lib/features/reports/data/report_repository.dart`
+- `lib/features/reports/providers/report_provider.dart`
+- Backend Supabase: query atau RPC laporan yang hanya menghitung pesanan selesai dan pembayaran terkonfirmasi.
 
 **Hasil yang diharapkan:** Seller dapat melihat laporan omzet, harga modal barang terjual, laba kotor, jumlah pesanan, jumlah produk terjual, dan grafik berdasarkan periode.
 
@@ -457,6 +489,7 @@
 - Filter periode menghasilkan laporan yang sesuai.
 - Seller hanya dapat melihat laporan warungnya.
 - Data kosong ditampilkan dengan benar.
+- Perubahan harga jual atau harga modal produk setelah transaksi tidak mengubah laporan transaksi sebelumnya.
 
 **Dependensi:** T18, T19, kontrak snapshot order item, dan kontrak laporan.
 
@@ -467,19 +500,20 @@ Setiap integrasi harus mengikuti kontrak pada `docs/ARCHITECTURE.md`. Perubahan 
 | Integrasi | Anggota terkait | Kontrak yang harus diikuti |
 |---|---|---|
 | T01/T02/T03/T04 | 1 | Supabase Auth, profil, role, sesi, dan navigasi Guest/Buyer/Seller |
-| T01/T04 ↔ T05/T06/T07 | 1 dan 2 | Katalog publik dapat diakses Guest tanpa login; data internal Seller tetap terlindungi |
-| T04 ↔ T09 | 1 dan 3 | Checkout hanya dapat dilakukan Buyer yang sudah login |
-| T08 ↔ T09 | 2 dan 3 | Format cart, item terpilih, penggabungan keranjang Guest dan Buyer, serta validasi ulang harga dan stok |
-| T05/T06/T07 ↔ T15 | 2 dan 4 | Kontrak produk, warung, foto, harga jual, ketersediaan, dan status produk |
-| T08 ↔ T01/T02 | 1 dan 2 | Sinkronisasi keranjang lokal Guest setelah login/registrasi berhasil |
-| T09/T10 ↔ T17/T18 | 3 dan 5 | Checkout group, order per warung, item snapshot, metode pemenuhan, pembayaran, dan status |
-| T11 ↔ T14 | 3 dan 4 | Format koordinat, pemilihan lokasi, dan lokasi warung |
-| T13/T14 ↔ T05/T06 | 2 dan 4 | Informasi publik warung dan pengaturan Delivery |
-| T15/T16 ↔ T19 | 4 dan 5 | Data produk, harga modal, stok, minimum stok, dan stock movement |
-| T12 ↔ T17/T18 | 3 dan 5 | Riwayat Buyer dan status pesanan Seller menggunakan sumber data order yang sama |
-| T16 ↔ T19 | 4 dan 5 | Perubahan stok, pengembalian stok, idempotensi, dan riwayat pergerakan stok |
-| T18 ↔ T20 | 4 dan 5 | Status selesai, konfirmasi pembayaran, dan snapshot transaksi untuk laporan |
-| T13/T15/T16/T17/T18/T20 ↔ Backend | 4 dan 5 | Kepemilikan warung, RLS, RPC, perlindungan harga modal, dan akses data Seller |
+| T01/T04 	↔ T05/T06/T07 | 1 dan 2 | Katalog publik dapat diakses Guest tanpa login; data internal Seller tetap terlindungi |
+| T04 	↔ T09 | 1 dan 3 | Checkout hanya dapat dilakukan Buyer yang sudah login |
+| T08 	↔ T09 | 2 dan 3 | Format cart, item terpilih, penggabungan keranjang Guest dan Buyer, serta validasi ulang harga dan stok |
+| T05/T06/T07 	↔ T15 | 2 dan 4 | Kontrak produk, warung, foto, harga jual, ketersediaan, dan status produk |
+| T08 	↔ T01/T02 | 1 dan 2 | Sinkronisasi keranjang lokal Guest setelah login/registrasi berhasil |
+| T09/T10 	↔ T17/T18 | 3 dan 5 | Checkout group, order per warung, item snapshot, metode pemenuhan, pembayaran, dan status |
+| T11 	↔ T14 | 3 dan 4 | Format koordinat, pemilihan lokasi, dan lokasi warung |
+| T13/T14 	↔ T05/T06 | 2 dan 4 | Informasi publik warung dan pengaturan Delivery |
+| T15/T16 	↔ T19 | 4 dan 5 | Data produk, harga modal, stok, minimum stok, dan stock movement |
+| T12 	↔ T17/T18 | 3 dan 5 | Riwayat Buyer dan status pesanan Seller menggunakan sumber data order yang sama |
+| T16 	↔ T19 | 4 dan 5 | Perubahan stok, pengembalian stok, idempotensi, dan riwayat pergerakan stok |
+| T09/T18 ↔ T20 | 3, 4, dan 5 | Snapshot item transaksi dari checkout, data harga modal dari produk, status selesai, konfirmasi pembayaran, dan perhitungan laporan |
+| T13/T14/T15/T16/T17/T18/T20 ↔ Backend Seller | 4 dan 5 | Kepemilikan warung, pengelolaan produk dan stok, RLS, RPC pesanan Seller, perlindungan harga modal, notifikasi, dan akses data Seller |
+| T09/T10/T12 ↔ Backend Buyer dan Checkout | 3 dan 5 | Pembuatan checkout group dan order, validasi transaksi, riwayat pesanan Buyer, pembayaran, serta integrasi RPC checkout dan pembatalan |
 
 ### 7.1 Aturan Pengelolaan Database
 
@@ -505,24 +539,25 @@ Setiap integrasi harus mengikuti kontrak pada `docs/ARCHITECTURE.md`. Perubahan 
 
 ### 7.3 Pembagian Tanggung Jawab Migration dan Backend
 
-Pembagian berikut merupakan rancangan tanggung jawab teknis berdasarkan kepemilikan fitur. Pembagian ini tetap perlu ditinjau bersama sebelum implementasi dimulai.
+Pembagian berikut merupakan tanggung jawab teknis yang telah disepakati oleh seluruh lima anggota kelompok. Setiap anggota wajib mengikuti ruang lingkup task, kontrak integrasi, dependensi, dan kriteria pengujian yang tercantum. Perubahan pembagian atau tanggung jawab teknis harus dikoordinasikan dan disepakati bersama.
 
 | Tabel atau komponen | Task terkait | Penanggung Jawab Utama | Koordinasi |
 |---|---|---|---|
-| `profiles` dan trigger pembuatan profil | T01, T02 | Anggota 1 | — |
+| `profiles` dan trigger pembuatan profil | T01, T02 | Anggota 1 | 		— |
 | `stores` dan RLS kepemilikan warung | T13, T14 | Anggota 4 | Anggota 2 |
 | `products` dan RLS produk | T15 | Anggota 4 | Anggota 2 |
-| Supabase Storage dan Storage policy | T15 | Anggota 4 | — |
-| `cart_items` | T08 | Anggota 2 | — |
+| Supabase Storage dan Storage policy | T15 | Anggota 4 | 		— |
+| `cart_items` | T08 | Anggota 2 | 		— |
 | `checkout_groups`, `orders`, `order_items` | T09, T10 | Anggota 3 | Anggota 5 |
-| `stock_movements` | T16, T19 | Anggota 5 | Anggota 4 |
+| `stock_movements` dan struktur pencatatan pergerakan stok | T16, T19 | Anggota 4 | Anggota 5 |
+| RPC transaksi yang mengubah stok dan mencatat stock movement secara atomik | T16, T19 | Anggota 5 | Anggota 4 |
 | `device_tokens`, `notification_events`, dan integrasi Supabase Edge Functions/FCM | T16 | Anggota 4 | Anggota 5 |
 | Proses server notifikasi: validasi event, pengiriman FCM, dan retry | T16 | Anggota 4 | Anggota 5 |
 | RPC checkout | T09, T19 | Anggota 5 | Anggota 3 |
 | RPC penerimaan pesanan dan pengurangan stok | T18, T19 | Anggota 5 | Anggota 4 |
 | RPC pembatalan dan pengembalian stok | T12, T18, T19 | Anggota 5 | Anggota 3 dan 4 |
 | RPC konfirmasi pembayaran dan perubahan status | T18, T19 | Anggota 5 | Anggota 4 |
-| Query dan perlindungan data laporan | T20 | Anggota 5 | — |
+| Query dan perlindungan data laporan | T20 | Anggota 5 | 		— |
 
 Ketentuan pelaksanaan:
 
@@ -533,6 +568,7 @@ Ketentuan pelaksanaan:
 5. RLS, trigger, constraint, dan RPC harus diuji bersama alur aplikasi yang menggunakannya.
 6. Pembagian ini tidak memberikan hak kepada satu anggota untuk mengubah kontrak data anggota lain secara sepihak.
 7. Jika pembagian tanggung jawab berubah, perubahan dicatat pada dokumen ini dan disepakati oleh kelompok.
+8. Kepemilikan tabel dan repository fitur tetap berada pada anggota pemilik fitur. Anggota yang mengoordinasikan RPC bertanggung jawab atas integrasi transaksi backend, bukan mengambil alih seluruh implementasi Flutter anggota lain.
 
 Kontrak yang belum ditetapkan secara eksplisit dalam arsitektur harus dikoordinasikan sebelum implementasi terkait dimulai. Tidak boleh ada anggota yang mengubah kontrak integrasi secara sepihak.
 
@@ -562,15 +598,19 @@ Gunakan status berikut:
 
 Perubahan status harus mencerminkan kondisi sebenarnya.
 
-## 10. Catatan Validasi Kelompok
+## 10. Catatan Validasi dan Pelaksanaan Kelompok
 
-Sebelum implementasi dimulai, seluruh anggota perlu meninjau dan menyepakati:
+Pembagian tugas dan tanggung jawab teknis dalam dokumen ini telah dibahas dan disetujui oleh seluruh lima anggota kelompok pada 17 Desember 2026.
 
-1. Pembagian 20 task dan penanggung jawabnya.
-2. Ruang lingkup file dan modul setiap task.
-3. Kriteria penerimaan dan skenario pengujian.
-4. Dependensi dan kontrak integrasi lintas anggota.
-5. Urutan pengerjaan berdasarkan kesiapan arsitektur dan database.
-6. Mekanisme review, integrasi, dan kontribusi GitHub masing-masing anggota.
+Selama implementasi, seluruh anggota wajib:
 
-Dokumen ini tidak membuktikan bahwa task telah dikerjakan atau diuji. Status penyelesaian harus diperbarui berdasarkan bukti nyata.
+1. Mengikuti pembagian 20 task dan penanggung jawab yang telah disepakati.
+2. Mematuhi ruang lingkup file dan modul setiap task.
+3. Memenuhi kriteria penerimaan dan skenario pengujian.
+4. Mengikuti dependensi dan kontrak integrasi lintas anggota.
+5. Mengoordinasikan urutan pengerjaan berdasarkan kesiapan arsitektur dan database.
+6. Melakukan review, integrasi, dan pencatatan kontribusi GitHub masing-masing anggota.
+
+Perubahan pembagian tugas, ruang lingkup, atau tanggung jawab teknis harus dibahas dan disepakati bersama sebelum diterapkan.
+
+Dokumen ini tidak membuktikan bahwa task telah dikerjakan atau diuji. Status penyelesaian harus diperbarui berdasarkan implementasi dan bukti pengujian yang nyata.

@@ -40,39 +40,43 @@ Screen tidak boleh menjalankan query Supabase secara langsung. Aturan keamanan d
 
 Versi paket dan konfigurasi final dicatat di `pubspec.yaml` dan diuji melalui `flutter analyze`, `flutter test`, serta pengujian pada HP Android.
 
+
 ## 3. Struktur Folder
 
-Struktur awal yang digunakan:
+Lapakin menggunakan struktur folder berbasis fitur (feature-based).
+Setiap modul ditempatkan berdasarkan domain dan tanggung jawab task,
+bukan berdasarkan nama anggota kelompok.
+
+Struktur utama proyek:
 
 ```text
+
 lib/
 ├── main.dart
-├── app/
-│   ├── app.dart
-│   ├── routes/
-│   └── theme/
 ├── core/
 │   ├── config/
-│   ├── constants/
-│   ├── errors/
-│   ├── utils/
-│   └── widgets/
-├── data/
-│   ├── datasources/
+│   ├── services/
+│   ├── theme/
+│   └── utils/
+├── shared/
 │   ├── models/
-│   └── repositories/
+│   └── widgets/
 └── features/
     ├── auth/
+    ├── profile/
+    ├── guest/
+    ├── buyer/
+    ├── seller/
     ├── marketplace/
     ├── cart/
     ├── checkout/
     ├── buyer_orders/
-    ├── seller_dashboard/
     ├── store/
     ├── products/
     ├── inventory/
     ├── seller_orders/
     └── reports/
+
 
 supabase/
 └── migrations/
@@ -85,7 +89,59 @@ docs/
 └── TASKS.md
 ```
 
-Setiap feature dapat memiliki `screens/`, `providers/`, dan `repositories/` sesuai kebutuhan. File bersama dan kontrak antarfitur harus dikoordinasikan agar pekerjaan lima anggota tidak menghasilkan implementasi yang saling bertentangan.
+### 3.1 Pembagian Modul Berdasarkan Task
+
+| Modul | Task | Penanggung jawab |
+|---|---|---|
+| auth | T01-T02 | Anggota 1 |
+| profile | T03 | Anggota 1 |
+| guest, buyer, seller | T04 | Anggota 1 |
+| marketplace | T05-T07 | Anggota 2 |
+| cart | T08 | Anggota 2 |
+| checkout | T09-T11 | Anggota 3 |
+| buyer_orders | T12 | Anggota 3 |
+| seller, store | T13-T14 | Anggota 4 |
+| products | T15 | Anggota 4 |
+| inventory | T16 | Anggota 4 |
+| seller_orders | T17-T18 | Anggota 5 |
+| Integrasi transaksi backend | T19 | Anggota 5, berkoordinasi dengan Anggota 3 dan 4 |
+| reports | T20 | Anggota 5 |
+
+Folder `seller` yang sudah ada digunakan untuk halaman dashboard dan navigasi Seller. Pengaturan data warung ditempatkan pada modul `store`.
+
+### 3.2 Struktur Internal Fitur
+
+Fitur dapat menggunakan susunan berikut sesuai kebutuhan:
+
+- `data/models/`: model data milik fitur.
+- `data/repositories/`: abstraksi operasi data fitur.
+- `providers/`: pengelolaan state, loading, error, dan alur UI.
+- `presentation/screens/`: halaman aplikasi.
+- `presentation/widgets/`: komponen UI khusus fitur.
+
+Folder tidak wajib dibuat jika belum diperlukan.
+
+### 3.3 Kode Bersama dan Integrasi Backend
+
+- `lib/core/config/`: konfigurasi aplikasi.
+- `lib/core/services/`: layanan perangkat dan layanan umum lintas fitur.
+- `lib/core/theme/`: tema, warna, tipografi, dan spacing.
+- `lib/core/utils/`: fungsi bantu umum.
+- `lib/shared/widgets/`: komponen UI yang digunakan beberapa fitur.
+- `lib/shared/models/`: model data yang digunakan lintas fitur, seperti
+  `Store`, `Product`, `Order`, dan `OrderItem`, agar tidak terjadi
+  duplikasi model dengan struktur berbeda antaranggota.
+- `supabase/migrations/`: SQL migration, tabel, constraint, RLS, trigger, dan RPC.
+
+Repository menjadi penghubung antara Provider dan data source. Screen tidak boleh menjalankan query Supabase secara langsung.
+
+Operasi transaksi yang melibatkan banyak tabel, seperti checkout,
+penerimaan pesanan, pengurangan stok, pembatalan, pengembalian stok,
+konfirmasi pembayaran, dan perubahan status, dijalankan melalui RPC
+atau mekanisme backend tepercaya sesuai kontrak database.
+
+Perubahan pada layanan bersama, model lintas fitur, atau kontrak integrasi
+harus dikoordinasikan dengan anggota yang menggunakan modul tersebut.
 
 ## 4. Modul dan Penanggung Jawab
 
