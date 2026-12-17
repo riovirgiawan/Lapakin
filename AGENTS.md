@@ -64,5 +64,63 @@ Jangan mengklaim pengujian berhasil jika belum dijalankan.
 - Periksa perubahan sebelum commit.
 - Gunakan Pull Request untuk integrasi jika workflow tim menerapkannya.
 
-## 8. AI Log
-Setiap anggota mencatat penggunaan AI di `docs/ai-log/` sesuai file masing-masing. Catat prompt asli, ringkasan tindakan, file yang berubah, dan verifikasi mahasiswa. Jangan merekayasa catatan atau memasukkan secret.
+## 8. AI Log (WAJIB)
+
+Setiap kali task, fitur, atau bugfix selesai, AI Agent WAJIB menambahkan catatan baru ke `docs/ai-log/<NIM_atau_Nama>.md` milik anggota yang mengerjakan task tersebut.
+
+Ketentuan:
+1. Catatan baru harus ditambahkan di bagian akhir file (append), tidak boleh menghapus, menimpa, atau mengubah catatan lama.
+2. Prompt asli dari pengguna harus disalin persis, tanpa diringkas atau diubah.
+3. Ringkasan tindakan AI maksimal 4 baris dan mencakup solusi serta file yang dibuat atau diubah.
+4. Kolom verifikasi mahasiswa harus disediakan dan dibiarkan untuk diisi mahasiswa setelah menguji aplikasi pada HP serta memahami kode.
+5. Jangan memasukkan password, access token, service-role key, atau secret lainnya ke AI Log.
+6. Jika menggunakan ChatGPT Web atau AI berbasis browser yang tidak dapat mengubah file proyek secara langsung, mahasiswa WAJIB menyalin catatan AI Log secara manual ke file miliknya sebelum commit.
+
+Format catatan:
+
+### YYYY-MM-DD | TXX - Nama Task
+
+**Prompt Asli Pengguna:**
+> Salin prompt asli pengguna secara persis.
+
+**Tindakan AI:**
+- Ringkasan solusi.
+- File yang dibuat atau diubah.
+
+**Verifikasi Mahasiswa:**
+- [ ] Sudah menguji fitur pada HP.
+- [ ] Sudah memahami alur dan kode yang dihasilkan.
+- Catatan hasil verifikasi: ...
+
+AI tidak boleh mengisi atau mengarang hasil verifikasi mahasiswa.
+
+## 9. Kepatuhan terhadap AIDLC Lembar Kerja
+
+Urutan kerja proyek WAJIB mengikuti tahapan berikut:
+
+1. Seluruh anggota mendiskusikan masalah, pengguna sasaran, solusi, dan batasan proyek. Hasil diskusi dicatat dalam `docs/input/ide.md`.
+2. Ketua memimpin tahap perencanaan bersama seluruh anggota. AI harus mengajukan pertanyaan klarifikasi terlebih dahulu. Kelompok menjawab pertanyaan tersebut sebelum AI menyusun PRD.
+3. PRD disusun dalam `docs/PRD.md` dan harus disepakati seluruh anggota sebelum implementasi fitur dimulai.
+4. Kelompok menyepakati `AGENTS.md` dan `docs/ARCHITECTURE.md`, termasuk rancangan layar, arsitektur, serta skema tabel database sebelum pembagian implementasi.
+5. Ketua dan anggota memecah pekerjaan menjadi task kecil dengan ID, penanggung jawab, ruang lingkup file/modul, ketergantungan, dan kriteria pengujian dalam `docs/TASKS.md`. Pembagian task harus ditinjau dan disepakati seluruh anggota sebelum task mulai dikerjakan.
+6. Setiap anggota mengerjakan task secara bertahap: satu task, pemeriksaan kode, pengujian pada HP, pemahaman kode, pencatatan AI Log, kemudian commit.
+7. Jangan mengerjakan task yang kontrak atau ketergantungannya belum disepakati. Jika terdapat konflik atau keputusan yang belum jelas, tanyakan kepada kelompok terlebih dahulu.
+8. Jangan mengarang urutan kegiatan, persetujuan anggota, hasil pengujian, atau kontribusi GitHub. Catat proses yang benar-benar terjadi.
+9. Setiap anggota harus mampu menjelaskan dan melakukan perubahan sederhana pada kode hasil pekerjaannya tanpa bantuan AI saat presentasi.
+
+## 10. Kelengkapan Pengumpulan dan Penilaian UAS
+
+AI Agent WAJIB membantu menjaga agar seluruh persyaratan pengumpulan UAS terpenuhi tanpa mengarang atau mengklaim hasil yang belum dilakukan.
+
+1. Pastikan Form 1 sampai Form 6 terisi sesuai kondisi dan kesepakatan kelompok, kemudian disimpan dalam dokumentasi proyek.
+2. Pastikan dokumen AIDLC tersedia dan konsisten, meliputi `docs/input/ide.md`, `docs/PRD.md`, `AGENTS.md`, `docs/ARCHITECTURE.md`, `docs/TASKS.md`, dan direktori `docs/ai-log/`.
+3. Pastikan aplikasi memiliki minimal 15 layar aktif dan fungsional sesuai ketentuan worksheet.
+4. Pastikan setiap anggota mempunyai task, kontribusi GitHub dari akun masing-masing, AI Log, serta pemahaman terhadap kode yang dikerjakan.
+5. Siapkan dan dokumentasikan minimal 3 skenario pengujian negatif. Jangan menyatakan skenario telah berhasil diuji sebelum benar-benar dilakukan.
+6. Pastikan alur utama aplikasi diuji pada HP Android dan hasil pengujian dicatat.
+7. Pastikan APK release tersedia melalui GitHub Releases dan informasi seluruh anggota kelompok (nama dan NIM) tercantum pada halaman About aplikasi.
+8. Siapkan video demo aplikasi berdurasi 5–6 menit sesuai ketentuan UAS.
+9. Setiap anggota harus siap menjelaskan alur UI, Provider, Repository, dan database serta melakukan perubahan sederhana pada kode tanpa bantuan AI saat presentasi.
+10. Sebelum menyatakan proyek siap dikumpulkan, periksa kembali seluruh persyaratan worksheet. Laporkan kekurangan yang masih ada secara jujur.
+
+AI Agent tidak boleh menganggap suatu persyaratan selesai hanya karena sudah tercantum dalam dokumen. Penyelesaian harus didukung bukti implementasi, pengujian, atau hasil pengumpulan yang benar-benar tersedia.
