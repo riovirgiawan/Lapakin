@@ -1,5 +1,5 @@
 name: lapakin
-description: "A new Flutter project."
+description: "Aplikasi pemesanan multi-warung dan manajemen stok UMKM kampus."
 publish_to: 'none'
 version: 0.1.0+1
 
@@ -9,6 +9,10 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+
+  supabase_flutter: ^2.12.0
+
+  provider: ^6.1.5+1
 
 dev_dependencies:
   flutter_test:
