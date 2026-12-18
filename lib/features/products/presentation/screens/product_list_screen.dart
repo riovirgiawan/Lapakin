@@ -83,7 +83,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
   }
 
   Future<void> _deleteProduct(Product product) async {
-    if (product.id == null || product.id!.isEmpty) {
+    if (product.id.isEmpty) {
       _showMessage('ID produk tidak ditemukan.');
       return;
     }
@@ -113,7 +113,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
     if (shouldDelete != true || !mounted) return;
 
     final provider = context.read<ProductProvider>();
-    final success = await provider.deleteMyProduct(product.id!);
+    final success = await provider.deleteMyProduct(product.id);
 
     if (!mounted) return;
 

@@ -171,7 +171,7 @@ class InventoryProvider extends ChangeNotifier {
       for (final product in products) {
         final productId = product.id;
 
-        if (productId == null || productId.trim().isEmpty) {
+        if (productId.trim().isEmpty) {
           continue;
         }
 
@@ -186,10 +186,7 @@ class InventoryProvider extends ChangeNotifier {
       }
 
       final lowStockProducts = products.where((product) {
-        final productId = product.id;
-
-        return productId != null &&
-            productId.trim().isNotEmpty &&
+        return product.id.trim().isNotEmpty &&
             product.stock <= product.minStock;
       }).toList();
 
@@ -199,7 +196,7 @@ class InventoryProvider extends ChangeNotifier {
 
       for (final product in lowStockProducts) {
         await _notificationService.checkLowStock(
-          productId: product.id!,
+          productId: product.id,
           productName: product.productName,
           stock: product.stock,
           minStock: product.minStock,

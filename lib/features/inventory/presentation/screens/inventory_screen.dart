@@ -176,7 +176,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
     required int quantityChange,
     String? note,
   }) async {
-    if (product.id == null || product.id!.isEmpty) {
+    if (product.id.isEmpty) {
       _showMessage('ID produk tidak ditemukan.');
       return;
     }
@@ -184,7 +184,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
     final inventoryProvider = context.read<InventoryProvider>();
 
     final result = await inventoryProvider.adjustProductStock(
-      productId: product.id!,
+      productId: product.id,
       movementType: movementType,
       quantityChange: quantityChange,
       note: note,
@@ -219,14 +219,14 @@ class _InventoryScreenState extends State<InventoryScreen> {
   }
 
   Future<void> _showMovementHistory(Product product) async {
-    if (product.id == null || product.id!.isEmpty) {
+    if (product.id.isEmpty) {
       _showMessage('ID produk tidak ditemukan.');
       return;
     }
 
     final provider = context.read<InventoryProvider>();
 
-    final success = await provider.loadStockMovements(product.id!);
+    final success = await provider.loadStockMovements(product.id);
 
     if (!mounted) return;
 

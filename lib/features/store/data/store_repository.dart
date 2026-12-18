@@ -33,7 +33,7 @@ class StoreRepository {
 
     if (response == null) return null;
 
-    return Store.fromMap(response);
+    return Store.fromJson(Map<String, dynamic>.from(response));
   }
 
   Future<Store> createMyStore(Store store) async {
@@ -55,20 +55,20 @@ class StoreRepository {
         .select()
         .single();
 
-    return Store.fromMap(response);
+    return Store.fromJson(Map<String, dynamic>.from(response));
   }
 
   Future<Store> updateMyStore(Store store) async {
     final user = _requireCurrentUser();
 
-    if (store.id == null) {
+    if (store.id.isEmpty) {
       throw ArgumentError('ID warung tidak boleh kosong.');
     }
 
     final response = await _client
         .from('stores')
         .update(store.toUpdateMap())
-        .eq('id', store.id!)
+        .eq('id', store.id)
         .eq('owner_id', user.id)
         .select()
         .maybeSingle();
@@ -79,7 +79,7 @@ class StoreRepository {
       );
     }
 
-    return Store.fromMap(response);
+    return Store.fromJson(Map<String, dynamic>.from(response));
   }
 
   Future<String> uploadStoreImage(XFile image) async {

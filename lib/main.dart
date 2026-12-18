@@ -4,18 +4,31 @@ import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'core/config/supabase_config.dart';
+import 'core/services/local_cart_service.dart';
 import 'core/theme/app_theme.dart';
+
 import 'features/auth/data/auth_repository.dart';
 import 'features/auth/providers/auth_provider.dart';
+
 import 'features/profile/data/profile_repository.dart';
 import 'features/profile/providers/profile_provider.dart';
-import 'features/guest/presentation/screens/guest_home_screen.dart';
+
 import 'features/store/data/store_repository.dart';
 import 'features/store/providers/store_provider.dart';
+
 import 'features/products/data/product_repository.dart';
 import 'features/products/providers/product_provider.dart';
+
 import 'features/inventory/data/inventory_repository.dart';
 import 'features/inventory/providers/inventory_provider.dart';
+
+import 'features/marketplace/data/marketplace_repository.dart';
+import 'features/marketplace/providers/marketplace_provider.dart';
+
+import 'features/cart/data/cart_repository.dart';
+import 'features/cart/providers/cart_provider.dart';
+
+import 'features/guest/presentation/screens/guest_home_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -38,30 +51,33 @@ class MainApp extends StatelessWidget {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(
-          create: (_) => AuthProvider(
-            AuthRepository(),
-          ),
+          create: (_) => AuthProvider(AuthRepository()),
         ),
         ChangeNotifierProvider(
-          create: (_) => ProfileProvider(
-            ProfileRepository(),
-          ),
+          create: (_) => ProfileProvider(ProfileRepository()),
         ),
         ChangeNotifierProvider(
-          create: (_) => StoreProvider(
-            StoreRepository(),
-          ),
+          create: (_) => StoreProvider(StoreRepository()),
         ),
         ChangeNotifierProvider(
-          create: (_) => ProductProvider(
-            ProductRepository(),
-          ),
+          create: (_) => ProductProvider(ProductRepository()),
         ),
         ChangeNotifierProvider(
-          create: (_) => InventoryProvider(
-            InventoryRepository(),
-          ),
+          create: (_) => InventoryProvider(InventoryRepository()),
         ),
+        if (SupabaseConfig.isConfigured)
+          ChangeNotifierProvider(
+            create: (_) =>
+                MarketplaceProvider(MarketplaceRepository())..loadStores(),
+          ),
+        if (SupabaseConfig.isConfigured)
+          ChangeNotifierProvider(
+            create: (_) => CartProvider(
+              localCartService: LocalCartService(),
+              cartRepository: CartRepository(),
+              marketplaceRepository: MarketplaceRepository(),
+            )..loadGuestCart(),
+          ),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
@@ -71,9 +87,7 @@ class MainApp extends StatelessWidget {
             ? const GuestHomeScreen()
             : const Scaffold(
                 body: Center(
-                  child: Text(
-                    'Konfigurasi Supabase belum tersedia.',
-                  ),
+                  child: Text('Konfigurasi Supabase belum tersedia.'),
                 ),
               ),
       ),

@@ -1,3 +1,4 @@
+
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -116,8 +117,8 @@ class _StoreProfileScreenState extends State<StoreProfileScreen> {
     final existingStore = provider.store;
 
     final store = Store(
-      id: existingStore?.id,
-      ownerId: existingStore?.ownerId,
+      id: existingStore?.id ?? '',
+      ownerId: existingStore?.ownerId ?? '',
       storeName: _storeNameController.text.trim(),
       description: _descriptionController.text.trim().isEmpty
           ? null
@@ -129,6 +130,7 @@ class _StoreProfileScreenState extends State<StoreProfileScreen> {
       deliveryEnabled: existingStore?.deliveryEnabled ?? false,
       baseDeliveryFee: existingStore?.baseDeliveryFee ?? 0,
       deliveryFeePerKm: existingStore?.deliveryFeePerKm ?? 0,
+      isActive: existingStore?.isActive ?? true,
       createdAt: existingStore?.createdAt,
       updatedAt: existingStore?.updatedAt,
     );
@@ -185,7 +187,8 @@ class _StoreProfileScreenState extends State<StoreProfileScreen> {
     if (_loadFailed) {
       return AppEmptyState(
         title: 'Gagal Memuat Warung',
-        message: provider.errorMessage ?? 'Terjadi kesalahan saat memuat data.',
+        message: provider.errorMessage ??
+            'Terjadi kesalahan saat memuat data.',
         icon: Icons.error_outline,
         actionLabel: 'Coba Lagi',
         onAction: _loadStore,

@@ -1,4 +1,3 @@
-
 import 'package:flutter/foundation.dart';
 
 import '../data/profile_repository.dart';
@@ -18,7 +17,6 @@ class ProfileProvider extends ChangeNotifier {
 
   String? get email => _repository.currentEmail;
 
-  
   Future<void> loadProfile() async {
     _isLoading = true;
     _errorMessage = null;
@@ -36,7 +34,6 @@ class ProfileProvider extends ChangeNotifier {
     }
   }
 
-  
   Future<bool> updateName(String fullName) async {
     final trimmedName = fullName.trim();
 

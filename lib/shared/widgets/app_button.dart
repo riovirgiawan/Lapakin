@@ -1,13 +1,8 @@
-
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_spacing.dart';
 
-enum AppButtonVariant {
-  primary,
-  secondary,
-  outlined,
-}
+enum AppButtonVariant { primary, secondary, outlined }
 
 class AppButton extends StatelessWidget {
   const AppButton({

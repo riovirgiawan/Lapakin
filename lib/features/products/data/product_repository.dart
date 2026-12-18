@@ -91,13 +91,13 @@ class ProductRepository {
         uploadedImageUrl = await _uploadProductImage(
           image: image,
           storeId: storeId,
-          productId: insertedProduct.id!,
+          productId: insertedProduct.id,
         );
 
         final updatedResponse = await _client
             .from('products')
             .update({'image_url': uploadedImageUrl})
-            .eq('id', insertedProduct.id!)
+            .eq('id', insertedProduct.id)
             .eq('store_id', storeId)
             .select()
             .single();
@@ -115,7 +115,7 @@ class ProductRepository {
         await _client
             .from('products')
             .delete()
-            .eq('id', insertedProduct.id!)
+            .eq('id', insertedProduct.id)
             .eq('store_id', storeId);
       } catch (_) {}
 
@@ -155,7 +155,7 @@ class ProductRepository {
   }) async {
     final productId = product.id;
 
-    if (productId == null || productId.trim().isEmpty) {
+    if (productId.trim().isEmpty) {
       throw ArgumentError('ID produk tidak boleh kosong.');
     }
 

@@ -67,65 +67,11 @@ class StoreProvider extends ChangeNotifier {
   }
 
   Future<bool> createMyStore(Store store) async {
-    if (store.storeName.trim().isEmpty) {
-      _errorMessage = 'Nama warung harus diisi.';
-      notifyListeners();
-      return false;
-    }
-
-    if (store.address.trim().isEmpty) {
-      _errorMessage = 'Alamat warung harus diisi.';
-      notifyListeners();
-      return false;
-    }
-
-    _isLoading = true;
-    _errorMessage = null;
-    notifyListeners();
-
-    try {
-      _store = await _repository.createMyStore(store);
-      _latitude = _store?.latitude;
-      _longitude = _store?.longitude;
-      return true;
-    } catch (error) {
-      _errorMessage = 'Gagal membuat warung: $error';
-      return false;
-    } finally {
-      _isLoading = false;
-      notifyListeners();
-    }
+    return saveStore(store);
   }
 
   Future<bool> updateMyStore(Store store) async {
-    if (store.storeName.trim().isEmpty) {
-      _errorMessage = 'Nama warung harus diisi.';
-      notifyListeners();
-      return false;
-    }
-
-    if (store.address.trim().isEmpty) {
-      _errorMessage = 'Alamat warung harus diisi.';
-      notifyListeners();
-      return false;
-    }
-
-    _isLoading = true;
-    _errorMessage = null;
-    notifyListeners();
-
-    try {
-      _store = await _repository.updateMyStore(store);
-      _latitude = _store?.latitude;
-      _longitude = _store?.longitude;
-      return true;
-    } catch (error) {
-      _errorMessage = 'Gagal memperbarui warung: $error';
-      return false;
-    } finally {
-      _isLoading = false;
-      notifyListeners();
-    }
+    return saveStore(store);
   }
 
   Future<bool> saveStore(
@@ -160,19 +106,20 @@ class StoreProvider extends ChangeNotifier {
         id: store.id,
         ownerId: store.ownerId,
         storeName: store.storeName,
-        address: store.address,
         description: store.description,
+        address: store.address,
         imageUrl: uploadedImageUrl ?? store.imageUrl,
         latitude: store.latitude,
         longitude: store.longitude,
         deliveryEnabled: store.deliveryEnabled,
         baseDeliveryFee: store.baseDeliveryFee,
         deliveryFeePerKm: store.deliveryFeePerKm,
+        isActive: store.isActive,
         createdAt: store.createdAt,
         updatedAt: store.updatedAt,
       );
 
-      final savedStore = storeToSave.id == null
+      final savedStore = storeToSave.id.isEmpty
           ? await _repository.createMyStore(storeToSave)
           : await _repository.updateMyStore(storeToSave);
 

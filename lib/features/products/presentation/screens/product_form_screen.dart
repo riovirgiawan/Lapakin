@@ -166,8 +166,8 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
     }
 
     final product = Product(
-      id: previousProduct?.id,
-      storeId: previousProduct?.storeId,
+      id: previousProduct?.id ?? '',
+      storeId: previousProduct?.storeId ?? '',
       productName: _nameController.text.trim(),
       description: _descriptionController.text.trim().isEmpty
           ? null
@@ -179,7 +179,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
       costPrice: costPrice,
       sellingPrice: sellingPrice,
       stock: stock,
-      minStock: minStock,
+      minimumStock: minStock,
       isActive: _isActive,
       createdAt: previousProduct?.createdAt,
       updatedAt: previousProduct?.updatedAt,

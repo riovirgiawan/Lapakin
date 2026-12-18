@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -39,11 +38,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
     if (success) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Pendaftaran berhasil. Silakan masuk.',
-          ),
-        ),
+        const SnackBar(content: Text('Pendaftaran berhasil. Silakan masuk.')),
       );
 
       Navigator.pop(context);
@@ -64,9 +59,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     final authProvider = context.watch<AuthProvider>();
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Daftar Akun'),
-      ),
+      appBar: AppBar(title: const Text('Daftar Akun')),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
@@ -79,19 +72,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                 Text(
                   'Bergabung dengan Lapakin!',
-                  style: Theme.of(context)
-                      .textTheme
-                      .headlineSmall
-                      ?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
+                  style: Theme.of(context).textTheme.headlineSmall
+                      ?.copyWith(fontWeight: FontWeight.bold),
                 ),
 
                 const SizedBox(height: 8),
 
-                const Text(
-                  'Buat akun untuk mulai menggunakan Lapakin.',
-                ),
+                const Text('Buat akun untuk mulai menggunakan Lapakin.'),
 
                 const SizedBox(height: 24),
 
@@ -126,9 +113,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       return 'Email wajib diisi.';
                     }
 
-                    if (!RegExp(
-                      r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
-                    ).hasMatch(value.trim())) {
+                    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
+                        .hasMatch(value.trim())) {
                       return 'Format email tidak valid.';
                     }
 
@@ -222,8 +208,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       ),
                       onPressed: () {
                         setState(() {
-                          _obscureConfirmPassword =
-                              !_obscureConfirmPassword;
+                          _obscureConfirmPassword = !_obscureConfirmPassword;
                         });
                       },
                     ),
@@ -256,9 +241,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 SizedBox(
                   height: 52,
                   child: ElevatedButton(
-                    onPressed: authProvider.isLoading
-                        ? null
-                        : _handleRegister,
+                    onPressed: authProvider.isLoading ? null : _handleRegister,
                     child: authProvider.isLoading
                         ? const CircularProgressIndicator()
                         : const Text('Daftar Sekarang'),

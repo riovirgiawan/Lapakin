@@ -1,10 +1,10 @@
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../profile/providers/profile_provider.dart';
 import '../../../profile/presentation/screens/profile_screen.dart';
+import '../../../marketplace/presentation/screens/storefront_screen.dart';
 
 class BuyerHomeScreen extends StatelessWidget {
   const BuyerHomeScreen({super.key});
@@ -24,9 +24,7 @@ class BuyerHomeScreen extends StatelessWidget {
             onPressed: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(
-                  builder: (_) => const ProfileScreen(),
-                ),
+                MaterialPageRoute(builder: (_) => const ProfileScreen()),
               );
             },
             icon: const Icon(Icons.person_outline),
@@ -77,8 +75,27 @@ class BuyerHomeScreen extends StatelessWidget {
               const SizedBox(height: 24),
               const Text(
                 'Halaman utama Buyer',
-                style: TextStyle(
-                  color: AppColors.textSecondary,
+                style: TextStyle(color: AppColors.textSecondary),
+              ),
+              const SizedBox(height: 24),
+              SizedBox(
+                width: double.infinity,
+                height: 52,
+                child: ElevatedButton.icon(
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const StorefrontScreen(),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.storefront),
+                  label: const Text('Jelajahi Warung'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    foregroundColor: Colors.white,
+                  ),
                 ),
               ),
             ],

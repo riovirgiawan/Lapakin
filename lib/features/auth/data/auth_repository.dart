@@ -1,9 +1,8 @@
-
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class AuthRepository {
   AuthRepository({SupabaseClient? client})
-      : _client = client ?? Supabase.instance.client;
+    : _client = client ?? Supabase.instance.client;
 
   final SupabaseClient _client;
 
@@ -17,10 +16,7 @@ class AuthRepository {
     return await _client.auth.signUp(
       email: email.trim(),
       password: password,
-      data: {
-        'full_name': fullName.trim(),
-        'role': role,
-      },
+      data: {'full_name': fullName.trim(), 'role': role},
     );
   }
 
@@ -44,6 +40,5 @@ class AuthRepository {
   User? get currentUser => _client.auth.currentUser;
 
   /// Memantau perubahan status autentikasi.
-  Stream<AuthState> get authStateChanges =>
-      _client.auth.onAuthStateChange;
+  Stream<AuthState> get authStateChanges => _client.auth.onAuthStateChange;
 }

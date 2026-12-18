@@ -48,7 +48,7 @@ BEGIN
 
     SELECT
         p.stock,
-        p.min_stock,
+        p.minimum_stock,
         p.product_name
     INTO
         v_previous_stock,
