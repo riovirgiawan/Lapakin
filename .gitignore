@@ -29,3 +29,9 @@ build/
 # OS
 .DS_Store
 Thumbs.db
+
+# Node.js dependencies
+node_modules/
+
+# Supabase SQL Editor temporary queries
+supabase/snippets/
