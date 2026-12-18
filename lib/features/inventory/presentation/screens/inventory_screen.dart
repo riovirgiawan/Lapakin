@@ -36,6 +36,8 @@ class _InventoryScreenState extends State<InventoryScreen> {
   }
 
   void _showMessage(String message) {
+    if (!mounted) return;
+
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(message)),
     );
@@ -47,7 +49,6 @@ class _InventoryScreenState extends State<InventoryScreen> {
   ) async {
     final quantityController = TextEditingController();
     final noteController = TextEditingController();
-    final formKey = GlobalKey<FormState>();
 
     final title = switch (movementType) {
       'IN' => 'Tambah Stok',
@@ -61,113 +62,131 @@ class _InventoryScreenState extends State<InventoryScreen> {
       _ => 'Perubahan stok, contoh: 5 atau -3',
     };
 
-    final quantityChange = await showDialog<int>(
-      context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          title: Text(title),
-          content: Form(
-            key: formKey,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  product.productName,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
+    String? validationError;
+
+    try {
+      final result = await showDialog<
+          ({int quantity, String? note})>(
+        context: context,
+        builder: (dialogContext) {
+          return StatefulBuilder(
+            builder: (dialogContext, setDialogState) {
+              return AlertDialog(
+                title: Text(title),
+                content: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        product.productName,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text('Stok saat ini: ${product.stock}'),
+                      const SizedBox(height: 16),
+                      TextField(
+                        controller: quantityController,
+                        keyboardType:
+                            const TextInputType.numberWithOptions(
+                          signed: true,
+                        ),
+                        decoration: InputDecoration(
+                          labelText: quantityHint,
+                          border: const OutlineInputBorder(),
+                          errorText: validationError,
+                          helperText:
+                              movementType == 'ADJUSTMENT'
+                                  ? 'Positif untuk menambah dan negatif untuk mengurangi.'
+                                  : null,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      TextField(
+                        controller: noteController,
+                        maxLines: 2,
+                        decoration: const InputDecoration(
+                          labelText: 'Catatan',
+                          hintText:
+                              'Keterangan perubahan stok (opsional)',
+                          border: OutlineInputBorder(),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 8),
-                Text('Stok saat ini: ${product.stock}'),
-                const SizedBox(height: 16),
-                TextFormField(
-                  controller: quantityController,
-                  keyboardType: TextInputType.numberWithOptions(
-                    signed: movementType == 'ADJUSTMENT',
+                actions: [
+                  TextButton(
+                    onPressed: () {
+                      Navigator.of(dialogContext).pop();
+                    },
+                    child: const Text('Batal'),
                   ),
-                  decoration: InputDecoration(
-                    labelText: quantityHint,
-                    border: const OutlineInputBorder(),
-                    helperText: movementType == 'ADJUSTMENT'
-                        ? 'Gunakan nilai positif untuk menambah dan '
-                            'negatif untuk mengurangi.'
-                        : null,
+                  FilledButton(
+                    onPressed: () {
+                      final enteredQuantity = int.tryParse(
+                        quantityController.text.trim(),
+                      );
+
+                      String? error;
+
+                      if (enteredQuantity == null ||
+                          enteredQuantity == 0) {
+                        error =
+                            'Masukkan jumlah yang valid dan bukan nol.';
+                      } else if (movementType == 'IN' &&
+                          enteredQuantity < 0) {
+                        error = 'Jumlah stok masuk harus positif.';
+                      } else if (movementType == 'OUT' &&
+                          enteredQuantity < 0) {
+                        error =
+                            'Masukkan jumlah stok keluar tanpa tanda minus.';
+                      }
+
+                      if (error != null) {
+                        setDialogState(() {
+                          validationError = error;
+                        });
+                        return;
+                      }
+
+                      final quantityChange =
+                          movementType == 'OUT'
+                              ? -enteredQuantity!
+                              : enteredQuantity!;
+
+                      final note = noteController.text.trim();
+
+                      Navigator.of(dialogContext).pop(
+                        (
+                          quantity: quantityChange,
+                          note: note.isEmpty ? null : note,
+                        ),
+                      );
+                    },
+                    child: const Text('Simpan'),
                   ),
-                  validator: (value) {
-                    final quantity = int.tryParse(
-                      value?.trim() ?? '',
-                    );
+                ],
+              );
+            },
+          );
+        },
+      );
 
-                    if (quantity == null || quantity == 0) {
-                      return 'Masukkan jumlah yang valid dan bukan nol.';
-                    }
+      if (result == null || !mounted) return;
 
-                    if (movementType == 'IN' && quantity < 0) {
-                      return 'Jumlah stok masuk harus positif.';
-                    }
-
-                    if (movementType == 'OUT' && quantity < 0) {
-                      return 'Masukkan jumlah stok keluar tanpa tanda minus.';
-                    }
-
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 16),
-                TextFormField(
-                  controller: noteController,
-                  maxLines: 2,
-                  decoration: const InputDecoration(
-                    labelText: 'Catatan',
-                    hintText: 'Keterangan perubahan stok (opsional)',
-                    border: OutlineInputBorder(),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.pop(dialogContext);
-              },
-              child: const Text('Batal'),
-            ),
-            FilledButton(
-              onPressed: () {
-                if (!formKey.currentState!.validate()) return;
-
-                final enteredQuantity = int.parse(
-                  quantityController.text.trim(),
-                );
-
-                final result = movementType == 'OUT'
-                    ? -enteredQuantity
-                    : enteredQuantity;
-
-                Navigator.pop(dialogContext, result);
-              },
-              child: const Text('Simpan'),
-            ),
-          ],
-        );
-      },
-    );
-
-    final note = noteController.text.trim();
-
-    quantityController.dispose();
-    noteController.dispose();
-
-    if (quantityChange == null || !mounted) return;
-
-    await _submitStockChange(
-      product: product,
-      movementType: movementType,
-      quantityChange: quantityChange,
-      note: note.isEmpty ? null : note,
-    );
+      await _submitStockChange(
+        product: product,
+        movementType: movementType,
+        quantityChange: result.quantity,
+        note: result.note,
+      );
+    } finally {
+      quantityController.dispose();
+      noteController.dispose();
+    }
   }
 
   Future<void> _submitStockChange({
@@ -194,7 +213,8 @@ class _InventoryScreenState extends State<InventoryScreen> {
 
     if (result == null) {
       _showMessage(
-        inventoryProvider.errorMessage ?? 'Gagal mengubah stok produk.',
+        inventoryProvider.errorMessage ??
+            'Gagal mengubah stok produk.',
       );
       return;
     }
@@ -296,7 +316,8 @@ class _InventoryScreenState extends State<InventoryScreen> {
                       subtitle: Text(
                         [
                           _formatDate(movement['created_at']),
-                          if (note != null && note.isNotEmpty) note,
+                          if (note != null && note.isNotEmpty)
+                            note,
                         ].join('\n'),
                       ),
                       trailing: Text(
@@ -316,7 +337,9 @@ class _InventoryScreenState extends State<InventoryScreen> {
           ),
           actions: [
             TextButton(
-              onPressed: () => Navigator.pop(dialogContext),
+              onPressed: () {
+                Navigator.of(dialogContext).pop();
+              },
               child: const Text('Tutup'),
             ),
           ],
@@ -385,7 +408,27 @@ class _InventoryScreenState extends State<InventoryScreen> {
   }
 
   Widget _buildProductCard(Product product) {
-    final isLowStock = product.stock <= product.minStock;
+    final isOutOfStock = product.stock <= 0;
+    final isLowStock =
+        product.stock > 0 && product.stock <= product.minStock;
+
+    final stockColor = isOutOfStock
+        ? Colors.red
+        : isLowStock
+            ? Colors.orange
+            : Colors.green;
+
+    final stockStatus = isOutOfStock
+        ? 'Stok habis.'
+        : isLowStock
+            ? 'Stok menipis atau mencapai batas minimum.'
+            : 'Stok tersedia.';
+
+    final stockIcon = isOutOfStock
+        ? Icons.remove_shopping_cart
+        : isLowStock
+            ? Icons.warning_amber_rounded
+            : Icons.check_circle_outline;
 
     return AppCard(
       child: Column(
@@ -434,16 +477,14 @@ class _InventoryScreenState extends State<InventoryScreen> {
                         Icon(
                           Icons.inventory_2_outlined,
                           size: 17,
-                          color: isLowStock
-                              ? Colors.red
-                              : AppColors.primary,
+                          color: stockColor,
                         ),
                         const SizedBox(width: 6),
                         Text(
                           'Stok: ${product.stock}',
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
-                            color: isLowStock ? Colors.red : null,
+                            color: stockColor,
                           ),
                         ),
                       ],
@@ -466,28 +507,22 @@ class _InventoryScreenState extends State<InventoryScreen> {
               vertical: 10,
             ),
             decoration: BoxDecoration(
-              color: isLowStock
-                  ? Colors.red.withValues(alpha: 0.08)
-                  : Colors.green.withValues(alpha: 0.08),
+              color: stockColor.withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(10),
             ),
             child: Row(
               children: [
                 Icon(
-                  isLowStock
-                      ? Icons.warning_amber_rounded
-                      : Icons.check_circle_outline,
+                  stockIcon,
                   size: 18,
-                  color: isLowStock ? Colors.red : Colors.green,
+                  color: stockColor,
                 ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    isLowStock
-                        ? 'Stok menipis atau mencapai batas minimum.'
-                        : 'Stok tersedia.',
+                    stockStatus,
                     style: TextStyle(
-                      color: isLowStock ? Colors.red : Colors.green,
+                      color: stockColor,
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                     ),
@@ -506,7 +541,10 @@ class _InventoryScreenState extends State<InventoryScreen> {
                         .watch<InventoryProvider>()
                         .isSaving
                     ? null
-                    : () => _showStockAdjustmentDialog(product, 'IN'),
+                    : () => _showStockAdjustmentDialog(
+                          product,
+                          'IN',
+                        ),
                 icon: const Icon(Icons.add, size: 18),
                 label: const Text('Stok Masuk'),
               ),
@@ -515,7 +553,10 @@ class _InventoryScreenState extends State<InventoryScreen> {
                         .watch<InventoryProvider>()
                         .isSaving
                     ? null
-                    : () => _showStockAdjustmentDialog(product, 'OUT'),
+                    : () => _showStockAdjustmentDialog(
+                          product,
+                          'OUT',
+                        ),
                 icon: const Icon(Icons.remove, size: 18),
                 label: const Text('Stok Keluar'),
               ),
@@ -607,6 +648,11 @@ class _InventoryScreenState extends State<InventoryScreen> {
             );
           }
 
+          final lowStockCount = provider.products.where((product) {
+            return product.stock > 0 &&
+                product.stock <= product.minStock;
+          }).length;
+
           return RefreshIndicator(
             onRefresh: _loadProducts,
             child: ListView(
@@ -623,9 +669,9 @@ class _InventoryScreenState extends State<InventoryScreen> {
                     const SizedBox(width: 12),
                     _buildSummaryCard(
                       title: 'Stok Menipis',
-                      value: provider.lowStockCount,
+                      value: lowStockCount,
                       icon: Icons.warning_amber_rounded,
-                      color: Colors.red,
+                      color: Colors.orange,
                     ),
                   ],
                 ),
