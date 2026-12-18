@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 class AppTextField extends StatefulWidget {
@@ -50,9 +49,7 @@ class _AppTextFieldState extends State<AppTextField> {
       decoration: InputDecoration(
         labelText: widget.label,
         hintText: widget.hint,
-        prefixIcon: widget.prefixIcon != null
-            ? Icon(widget.prefixIcon)
-            : null,
+        prefixIcon: widget.prefixIcon != null ? Icon(widget.prefixIcon) : null,
         suffixIcon: widget.isPassword
             ? IconButton(
                 tooltip: _obscureText

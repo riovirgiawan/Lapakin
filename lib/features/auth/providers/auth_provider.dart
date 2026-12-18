@@ -1,4 +1,3 @@
-
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -17,8 +16,7 @@ class AuthProvider extends ChangeNotifier {
 
   User? get currentUser => _repository.currentUser;
 
-  Stream<AuthState> get authStateChanges =>
-      _repository.authStateChanges;
+  Stream<AuthState> get authStateChanges => _repository.authStateChanges;
 
   void _setLoading(bool value) {
     _isLoading = value;
@@ -30,7 +28,6 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  
   Future<bool> register({
     required String fullName,
     required String email,
@@ -66,19 +63,12 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
-
-  Future<bool> login({
-    required String email,
-    required String password,
-  }) async {
+  Future<bool> login({required String email, required String password}) async {
     _errorMessage = null;
     _setLoading(true);
 
     try {
-      await _repository.login(
-        email: email,
-        password: password,
-      );
+      await _repository.login(email: email, password: password);
       return true;
     } on AuthException catch (error) {
       _errorMessage = error.message;

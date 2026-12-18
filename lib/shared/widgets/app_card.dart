@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_spacing.dart';
@@ -22,8 +21,7 @@ class AppCard extends StatelessWidget {
     final card = Card(
       margin: margin ?? EdgeInsets.zero,
       child: Padding(
-        padding: padding ??
-            const EdgeInsets.all(AppSpacing.medium),
+        padding: padding ?? const EdgeInsets.all(AppSpacing.medium),
         child: child,
       ),
     );
@@ -34,9 +32,7 @@ class AppCard extends StatelessWidget {
 
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(
-        AppSpacing.cardRadius,
-      ),
+      borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
       child: card,
     );
   }

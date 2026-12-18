@@ -1,9 +1,8 @@
-
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class ProfileRepository {
   ProfileRepository({SupabaseClient? client})
-      : _client = client ?? Supabase.instance.client;
+    : _client = client ?? Supabase.instance.client;
 
   final SupabaseClient _client;
 
@@ -12,9 +11,7 @@ class ProfileRepository {
     final user = _client.auth.currentUser;
 
     if (user == null) {
-      throw const AuthException(
-        'Pengguna belum login.',
-      );
+      throw const AuthException('Pengguna belum login.');
     }
 
     final response = await _client
@@ -32,15 +29,12 @@ class ProfileRepository {
   /// Mengambil ID pengguna yang sedang login.
   String? get currentUserId => _client.auth.currentUser?.id;
 
-
   /// Memperbarui nama lengkap pengguna yang sedang login.
   Future<void> updateMyName(String fullName) async {
     final user = _client.auth.currentUser;
 
     if (user == null) {
-      throw const AuthException(
-        'Pengguna belum login.',
-      );
+      throw const AuthException('Pengguna belum login.');
     }
 
     await _client

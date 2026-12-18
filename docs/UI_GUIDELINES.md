@@ -30,7 +30,6 @@ Karakter visual yang ingin dibangun:
 - Modern dan minimalis.
 - Praktis dan mudah digunakan.
 - Dekat dengan kehidupan warung dan kuliner lokal.
-- Profesional untuk kebutuhan pengelolaan usaha.
 
 ### 3.2 Slogan Kandidat
 

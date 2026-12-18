@@ -1,13 +1,9 @@
-
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
 
 class AppLoading extends StatelessWidget {
-  const AppLoading({
-    super.key,
-    this.message = 'Memuat data...',
-  });
+  const AppLoading({super.key, this.message = 'Memuat data...'});
 
   final String message;
 
@@ -17,9 +13,7 @@ class AppLoading extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const CircularProgressIndicator(
-            color: AppColors.primary,
-          ),
+          const CircularProgressIndicator(color: AppColors.primary),
           const SizedBox(height: 16),
           Text(
             message,
