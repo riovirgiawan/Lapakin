@@ -4,14 +4,9 @@ import 'package:provider/provider.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/widgets/app_cart_button.dart';
-import '../../../../shared/widgets/app_notification_button.dart';
-import '../../../auth/providers/auth_provider.dart';
 import '../../../cart/presentation/screens/cart_screen.dart';
 import '../../../marketplace/presentation/screens/storefront_screen.dart';
-import '../../../notifications/presentation/screens/notifications_screen.dart';
-import '../../../notifications/providers/notification_provider.dart';
 import '../../../orders/presentation/screens/order_history_screen.dart';
-import '../../../orders/providers/order_provider.dart';
 import '../../../profile/presentation/screens/profile_screen.dart';
 import '../../../profile/providers/profile_provider.dart';
 
@@ -24,24 +19,6 @@ class BuyerHomeScreen extends StatefulWidget {
 
 class _BuyerHomeScreenState extends State<BuyerHomeScreen> {
   int _currentIndex = 0;
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      final userId = context.read<AuthProvider>().currentUser?.id;
-      if (userId != null) {
-        context.read<NotificationProvider>().startListening(
-          userId,
-          onNotificationReceived: () {
-            if (!mounted) return;
-            context.read<OrderProvider>().loadBuyerOrders(userId);
-          },
-        );
-      }
-    });
-  }
 
   static const List<String> _titles = [
     'Jelajahi Warung',
@@ -147,15 +124,6 @@ class _BuyerHomeScreenState extends State<BuyerHomeScreen> {
           title: Text(_titles[_currentIndex]),
           automaticallyImplyLeading: false,
           actions: [
-            AppNotificationButton(
-              onPressed: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => const NotificationsScreen(),
-                  ),
-                );
-              },
-            ),
             AppCartButton(
               onPressed: () => _onTabSelected(1),
             ),

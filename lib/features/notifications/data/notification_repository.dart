@@ -14,6 +14,7 @@ class NotificationRepository {
         .from('notifications')
         .select()
         .eq('user_id', userId)
+        .not('product_id', 'is', null)
         .order('created_at', ascending: false);
 
     return data
@@ -37,6 +38,7 @@ class NotificationRepository {
         .from('notifications')
         .update({'is_read': true})
         .eq('user_id', userId)
+        .not('product_id', 'is', null)
         .eq('is_read', false);
   }
 
@@ -44,7 +46,7 @@ class NotificationRepository {
     required String userId,
     required void Function() onChanged,
   }) {
-    final channel = _client.channel('buyer-notifications-$userId');
+    final channel = _client.channel('seller-notifications-$userId');
 
     channel
         .onPostgresChanges(
@@ -69,4 +71,3 @@ class NotificationRepository {
     await _client.removeChannel(channel);
   }
 }
-

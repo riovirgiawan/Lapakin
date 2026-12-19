@@ -2,7 +2,9 @@ class NotificationModel {
   const NotificationModel({
     required this.id,
     required this.userId,
-    required this.orderId,
+    this.orderId,
+    this.productId,
+    this.productName,
     required this.title,
     required this.message,
     required this.eventKey,
@@ -12,7 +14,9 @@ class NotificationModel {
 
   final String id;
   final String userId;
-  final String orderId;
+  final String? orderId;
+  final String? productId;
+  final String? productName;
   final String title;
   final String message;
   final String eventKey;
@@ -26,6 +30,8 @@ class NotificationModel {
       id: id,
       userId: userId,
       orderId: orderId,
+      productId: productId,
+      productName: productName,
       title: title,
       message: message,
       eventKey: eventKey,
@@ -38,7 +44,9 @@ class NotificationModel {
     return NotificationModel(
       id: json['id'] as String? ?? '',
       userId: json['user_id'] as String? ?? '',
-      orderId: json['order_id'] as String? ?? '',
+      orderId: json['order_id'] as String?,
+      productId: json['product_id'] as String?,
+      productName: json['product_name'] as String?,
       title: json['title'] as String? ?? '',
       message: json['message'] as String? ?? '',
       eventKey: json['event_key'] as String? ?? '',
@@ -49,4 +57,3 @@ class NotificationModel {
     );
   }
 }
-

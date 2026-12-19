@@ -6,6 +6,10 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../shared/widgets/app_app_bar.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_card.dart';
+import '../../../../shared/widgets/app_notification_button.dart';
+import '../../../auth/providers/auth_provider.dart';
+import '../../../notifications/presentation/screens/notifications_screen.dart';
+import '../../../notifications/providers/notification_provider.dart';
 import '../../../profile/providers/profile_provider.dart';
 import '../../../profile/presentation/screens/profile_screen.dart';
 import '../../../store/presentation/screens/store_profile_screen.dart';
@@ -32,6 +36,10 @@ class _SellerDashboardScreenState extends State<SellerDashboardScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         context.read<InventoryProvider>().loadMyProducts();
+        final userId = context.read<AuthProvider>().currentUser?.id;
+        if (userId != null) {
+          context.read<NotificationProvider>().startListening(userId);
+        }
       }
     });
   }
@@ -162,6 +170,16 @@ class _SellerDashboardScreenState extends State<SellerDashboardScreen> {
       appBar: AppAppBar(
         title: 'Dashboard Seller',
         actions: [
+          AppNotificationButton(
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const NotificationsScreen(),
+                ),
+              );
+            },
+          ),
           IconButton(
             tooltip: 'Profil Warung',
             onPressed: () => _openStoreProfile(context),
