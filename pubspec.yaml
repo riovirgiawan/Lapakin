@@ -15,6 +15,7 @@ dependencies:
   image_picker: ^1.2.4
   geolocator: ^14.2.0
   flutter_local_notifications: 22.3.3
+  uuid: ^4.7.0
 
 dev_dependencies:
   flutter_test:

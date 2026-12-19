@@ -28,6 +28,12 @@ import 'features/marketplace/providers/marketplace_provider.dart';
 import 'features/cart/data/cart_repository.dart';
 import 'features/cart/providers/cart_provider.dart';
 
+import 'features/seller_orders/data/seller_order_repository.dart';
+import 'features/seller_orders/providers/seller_order_provider.dart';
+
+import 'features/reports/data/report_repository.dart';
+import 'features/reports/providers/report_provider.dart';
+
 import 'features/guest/presentation/screens/guest_home_screen.dart';
 
 Future<void> main() async {
@@ -77,6 +83,22 @@ class MainApp extends StatelessWidget {
               cartRepository: CartRepository(),
               marketplaceRepository: MarketplaceRepository(),
             )..loadGuestCart(),
+          ),
+        if (SupabaseConfig.isConfigured)
+          ChangeNotifierProvider(
+            create: (_) => SellerOrderProvider(
+              SellerOrderRepository(
+                Supabase.instance.client,
+              ),
+            ),
+          ),
+        if (SupabaseConfig.isConfigured)
+          ChangeNotifierProvider(
+            create: (_) => ReportProvider(
+              ReportRepository(
+                Supabase.instance.client,
+              ),
+            ),
           ),
       ],
       child: MaterialApp(

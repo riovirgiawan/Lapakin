@@ -13,6 +13,8 @@ import '../../../store/presentation/screens/store_settings_screen.dart';
 import '../../../products/presentation/screens/product_list_screen.dart';
 import '../../../inventory/presentation/screens/inventory_screen.dart';
 import '../../../inventory/providers/inventory_provider.dart';
+import '../../../seller_orders/presentation/screens/incoming_orders_screen.dart';
+import '../../../reports/presentation/screens/sales_report_screen.dart';
 
 class SellerDashboardScreen extends StatefulWidget {
   const SellerDashboardScreen({super.key});
@@ -75,6 +77,24 @@ class _SellerDashboardScreenState extends State<SellerDashboardScreen> {
       context,
       MaterialPageRoute(
         builder: (_) => const ProfileScreen(),
+      ),
+    );
+  }
+
+  void _openIncomingOrders(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const IncomingOrdersScreen(),
+      ),
+    );
+  }
+
+  void _openSalesReport(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const SalesReportScreen(),
       ),
     );
   }
@@ -318,6 +338,52 @@ class _SellerDashboardScreenState extends State<SellerDashboardScreen> {
                         label: 'Buka Manajemen Stok',
                         icon: Icons.warehouse_outlined,
                         onPressed: () => _openInventory(context),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 16),
+                AppCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Manajemen Pesanan',
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                      const SizedBox(height: 8),
+                      const Text(
+                        'Lihat pesanan pelanggan, periksa detail pesanan, '
+                        'dan kelola proses pesanan warung.',
+                      ),
+                      const SizedBox(height: 20),
+                      AppButton(
+                        label: 'Lihat Pesanan Masuk',
+                        icon: Icons.receipt_long_outlined,
+                        onPressed: () => _openIncomingOrders(context),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 16),
+                AppCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Laporan Penjualan',
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                      const SizedBox(height: 8),
+                      const Text(
+                        'Pantau omzet, HPP, laba kotor, dan perkembangan '
+                        'penjualan warung.',
+                      ),
+                      const SizedBox(height: 20),
+                      AppButton(
+                        label: 'Lihat Laporan Penjualan',
+                        icon: Icons.bar_chart_outlined,
+                        onPressed: () => _openSalesReport(context),
                       ),
                     ],
                   ),
