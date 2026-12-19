@@ -36,6 +36,9 @@ import 'features/seller_orders/providers/seller_order_provider.dart';
 import 'features/reports/data/report_repository.dart';
 import 'features/reports/providers/report_provider.dart';
 
+import 'features/notifications/data/notification_repository.dart';
+import 'features/notifications/providers/notification_provider.dart';
+
 import 'features/guest/presentation/screens/guest_home_screen.dart';
 
 Future<void> main() async {
@@ -106,6 +109,14 @@ class MainApp extends StatelessWidget {
           ChangeNotifierProvider(
             create: (_) => ReportProvider(
               ReportRepository(
+                Supabase.instance.client,
+              ),
+            ),
+          ),
+        if (SupabaseConfig.isConfigured)
+          ChangeNotifierProvider(
+            create: (_) => NotificationProvider(
+              NotificationRepository(
                 Supabase.instance.client,
               ),
             ),

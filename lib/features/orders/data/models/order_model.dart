@@ -15,9 +15,11 @@ class OrderModel {
   final double totalAmount;
   final String paymentMethod; // 'Cash' | 'COD'
   final String paymentStatus; // 'Unpaid' | 'Paid'
-  final String orderStatus; // 'Pending' | 'Processing' | 'Completed' | 'Cancelled'
+  final String orderStatus; // 'pending' | 'processing' | 'ready_for_pickup' | 'in_delivery' | 'completed' | 'cancelled'
+  final String? cancellationReason;
   final bool stockDeducted;
   final DateTime? createdAt;
+  final DateTime? updatedAt;
   final List<OrderItemModel> items;
 
   const OrderModel({
@@ -36,8 +38,10 @@ class OrderModel {
     required this.paymentMethod,
     required this.paymentStatus,
     required this.orderStatus,
+    this.cancellationReason,
     required this.stockDeducted,
     this.createdAt,
+    this.updatedAt,
     this.items = const [],
   });
 
@@ -67,10 +71,14 @@ class OrderModel {
       paymentMethod: json['payment_method'] as String? ?? 'Cash',
       paymentStatus: json['payment_status'] as String? ?? 'Unpaid',
       orderStatus: json['order_status'] as String? ?? 'Pending',
+      cancellationReason: json['cancellation_reason'] as String?,
       stockDeducted: json['stock_deducted'] as bool? ?? false,
       createdAt: json['created_at'] == null
           ? null
           : DateTime.tryParse(json['created_at'] as String),
+      updatedAt: json['updated_at'] == null
+          ? null
+          : DateTime.tryParse(json['updated_at'] as String),
       items: _parseOrderItems(json['order_items']),
     );
   }

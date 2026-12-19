@@ -11,7 +11,14 @@ import 'product_detail_screen.dart';
 import 'store_detail_screen.dart';
 
 class StorefrontScreen extends StatefulWidget {
-  const StorefrontScreen({super.key});
+  const StorefrontScreen({
+    super.key,
+    this.showAppBar = true,
+    this.headerWidget,
+  });
+
+  final bool showAppBar;
+  final Widget? headerWidget;
 
   @override
   State<StorefrontScreen> createState() => _StorefrontScreenState();
@@ -99,24 +106,34 @@ class _StorefrontScreenState extends State<StorefrontScreen> {
   Widget build(BuildContext context) {
     final provider = context.watch<MarketplaceProvider>();
 
+    final content = RefreshIndicator(
+      onRefresh: _refresh,
+      color: AppColors.primary,
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.all(16),
+        children: [
+          if (widget.headerWidget != null) ...[
+            widget.headerWidget!,
+            const SizedBox(height: 16),
+          ],
+          _buildIntroduction(),
+          const SizedBox(height: 22),
+          _buildProductSection(provider),
+          const SizedBox(height: 28),
+          _buildStoreSection(provider),
+        ],
+      ),
+    );
+
+    if (!widget.showAppBar) {
+      return content;
+    }
+
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: const AppAppBar(title: 'Jelajahi Warung'),
-      body: RefreshIndicator(
-        onRefresh: _refresh,
-        color: AppColors.primary,
-        child: ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.all(16),
-          children: [
-            _buildIntroduction(),
-            const SizedBox(height: 22),
-            _buildProductSection(provider),
-            const SizedBox(height: 28),
-            _buildStoreSection(provider),
-          ],
-        ),
-      ),
+      body: content,
     );
   }
 
