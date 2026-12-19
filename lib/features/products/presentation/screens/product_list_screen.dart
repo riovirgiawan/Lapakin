@@ -82,48 +82,6 @@ class _ProductListScreenState extends State<ProductListScreen> {
     }
   }
 
-  Future<void> _deleteProduct(Product product) async {
-    if (product.id.isEmpty) {
-      _showMessage('ID produk tidak ditemukan.');
-      return;
-    }
-
-    final shouldDelete = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          title: const Text('Hapus Produk'),
-          content: Text(
-            'Apakah kamu yakin ingin menghapus ${product.productName}?',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('Batal'),
-            ),
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext, true),
-              child: const Text('Hapus'),
-            ),
-          ],
-        );
-      },
-    );
-
-    if (shouldDelete != true || !mounted) return;
-
-    final provider = context.read<ProductProvider>();
-    final success = await provider.deleteMyProduct(product.id);
-
-    if (!mounted) return;
-
-    _showMessage(
-      success
-          ? 'Produk berhasil dihapus.'
-          : provider.errorMessage ?? 'Gagal menghapus produk.',
-    );
-  }
-
   String _formatPrice(double value) {
     return 'Rp ${value.toStringAsFixed(0)}';
   }
@@ -135,6 +93,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
     return Scaffold(
       appBar: AppAppBar(
         title: 'Daftar Produk',
+        showBackButton: true,
         actions: [
           IconButton(
             tooltip: 'Muat Ulang',
@@ -306,28 +265,15 @@ class _ProductListScreenState extends State<ProductListScreen> {
             ],
           ),
           const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: provider.isLoading
-                      ? null
-                      : () => _openProductForm(product: product),
-                  icon: const Icon(Icons.edit_outlined),
-                  label: const Text('Edit'),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: provider.isLoading
-                      ? null
-                      : () => _deleteProduct(product),
-                  icon: const Icon(Icons.delete_outline),
-                  label: const Text('Hapus'),
-                ),
-              ),
-            ],
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              onPressed: provider.isLoading
+                  ? null
+                  : () => _openProductForm(product: product),
+              icon: const Icon(Icons.edit_outlined),
+              label: const Text('Edit'),
+            ),
           ),
         ],
       ),
