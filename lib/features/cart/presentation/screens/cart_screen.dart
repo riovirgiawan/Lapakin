@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../orders/presentation/screens/checkout_screen.dart';
 import '../../data/models/cart_item.dart';
 import '../../providers/cart_provider.dart';
 
@@ -396,12 +397,9 @@ class _CartScreenState extends State<CartScreen> {
                           return;
                         }
 
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text(
-                              'Keranjang siap diteruskan ke proses '
-                              'checkout pada T09.',
-                            ),
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => const CheckoutScreen(),
                           ),
                         );
                       },

@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -27,6 +26,9 @@ import 'features/marketplace/providers/marketplace_provider.dart';
 
 import 'features/cart/data/cart_repository.dart';
 import 'features/cart/providers/cart_provider.dart';
+
+import 'features/orders/data/order_repository.dart';
+import 'features/orders/providers/order_provider.dart';
 
 import 'features/seller_orders/data/seller_order_repository.dart';
 import 'features/seller_orders/providers/seller_order_provider.dart';
@@ -83,6 +85,14 @@ class MainApp extends StatelessWidget {
               cartRepository: CartRepository(),
               marketplaceRepository: MarketplaceRepository(),
             )..loadGuestCart(),
+          ),
+        if (SupabaseConfig.isConfigured)
+          ChangeNotifierProvider(
+            create: (_) => OrderProvider(
+              OrderRepository(
+                Supabase.instance.client,
+              ),
+            ),
           ),
         if (SupabaseConfig.isConfigured)
           ChangeNotifierProvider(
