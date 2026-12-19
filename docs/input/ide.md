@@ -68,4 +68,39 @@ Seller memperoleh fasilitas untuk mengelola profil warung, katalog, foto produk,
 ## 8. Hasil yang Diharapkan
 Menghasilkan aplikasi Android yang mengintegrasikan pencarian dan pemesanan produk dari berbagai warung dengan pengelolaan produk, persediaan, pesanan, dan pencatatan penjualan bagi penjual.
 
-> Dokumen ini merupakan catatan gagasan awal. Kebutuhan terperinci, prioritas, aturan bisnis, dan kriteria penerimaan ditetapkan dalam `docs/PRD.md` setelah disepakati kelompok.
+## 9. Batasan Proyek
+
+Untuk menjaga ruang lingkup pengembangan agar sesuai dengan waktu dan ketentuan proyek UAS, Lapakin memiliki batasan sebagai berikut:
+
+1. Aplikasi dikembangkan menggunakan Flutter dan difokuskan untuk perangkat Android.
+2. Pengguna aplikasi terdiri atas Guest, Buyer, dan Seller. Guest dapat menjelajahi katalog dan menggunakan keranjang, sedangkan checkout memerlukan akun Buyer.
+3. Satu akun Seller hanya dapat memiliki satu warung, dan satu warung hanya dapat dimiliki oleh satu akun Seller.
+4. Pemesanan dari beberapa warung dalam satu proses checkout akan dipisahkan menjadi pesanan masing-masing warung.
+5. Metode pembayaran dibatasi pada pembayaran tunai, termasuk pembayaran saat pengambilan atau pengantaran (COD). Aplikasi tidak menyediakan payment gateway.
+6. Metode pemenuhan pesanan dibatasi pada Pickup dan Delivery sesuai layanan yang diaktifkan oleh masing-masing Seller.
+7. Aplikasi tidak menyediakan pelacakan kurir secara real-time. Informasi lokasi digunakan untuk membantu menentukan lokasi warung dan tujuan pengantaran.
+8. Pengelolaan stok, pesanan, dan laporan penjualan hanya dapat diakses oleh Seller yang memiliki warung terkait.
+9. Harga modal produk merupakan informasi internal Seller dan tidak ditampilkan kepada Guest maupun Buyer.
+10. Penyimpanan data utama menggunakan Supabase, sedangkan keranjang Guest disimpan secara lokal pada perangkat.
+11. Fitur perangkat yang digunakan meliputi kamera/galeri, GPS/lokasi, penyimpanan lokal, dan notifikasi lokal sesuai kebutuhan aplikasi.
+12. Aplikasi difokuskan pada pemesanan dan pengelolaan operasional warung, bukan sistem akuntansi atau pengiriman profesional yang kompleks.
+
+## 10. Hasil Klarifikasi dan Persetujuan Kelompok
+
+Seluruh lima anggota kelompok telah membahas dan menyetujui aturan bisnis berikut pada 17 Desember 2026:
+
+1. **Registrasi dan peran:** Pengguna memilih Buyer atau Seller saat registrasi. Peran langsung diberikan setelah registrasi berhasil tanpa persetujuan Admin. Satu akun Seller hanya dapat memiliki satu warung, dan satu warung hanya dimiliki satu Seller. Akun Seller dapat dibuat sebelum warung didaftarkan.
+2. **Keranjang dan checkout:** Guest menggunakan keranjang lokal. Setelah login atau registrasi, keranjang Guest digabungkan dengan keranjang Buyer. Kuantitas produk yang sama dijumlahkan dan produk dikelompokkan berdasarkan warung. Buyer dapat memilih sebagian atau seluruh produk untuk checkout.
+3. **Validasi checkout:** Sistem memeriksa kembali harga dan stok sebelum pesanan dibuat. Jika harga berubah atau stok tidak mencukupi, Buyer diberi informasi dan diminta menyesuaikan keranjang. Pesanan dari beberapa warung dipisahkan menjadi pesanan masing-masing warung dalam satu checkout group. Keranjang hanya menghapus produk terpilih yang berhasil dipesan setelah checkout berhasil.
+4. **Pembayaran:** Pembayaran hanya tunai, termasuk pembayaran saat pengambilan atau COD. Buyer tidak dapat menandai pesanan sebagai sudah dibayar sendiri. Seller mengonfirmasi penerimaan uang.
+5. **Pengiriman:** Buyer dapat memilih Pickup atau Delivery apabila layanan Delivery diaktifkan Seller. Lokasi tujuan ditentukan melalui GPS atau pemilihan pada peta. Biaya Delivery dihitung berdasarkan jarak garis lurus dikalikan tarif per kilometer yang ditetapkan Seller. Tidak tersedia pelacakan kurir real-time.
+6. **Pembatalan:** Buyer dapat membatalkan satu pesanan warung secara mandiri selama statusnya Menunggu Konfirmasi. Pembatalan tidak memengaruhi pesanan warung lain dalam checkout group yang sama. Setelah status menjadi Diproses, Buyer tidak dapat membatalkan pesanan secara langsung.
+7. **Pengelolaan stok:** Stok dikurangi ketika Seller menerima pesanan dan memulai proses dengan mengubah status menjadi Diproses. Jika pesanan dibatalkan setelah stok dikurangi, stok dikembalikan sesuai jumlah barang. Pengembalian stok hanya boleh dilakukan satu kali.
+8. **Status pesanan:** Alur pesanan adalah Menunggu Konfirmasi → Diproses → Siap Diambil atau Dalam Pengantaran → Selesai. Dibatalkan merupakan status alternatif sesuai aturan pembatalan.
+9. **Laporan penjualan:** Laporan Seller mencakup omzet, harga modal barang terjual (HPP), laba kotor, jumlah pesanan, jumlah produk terjual, dan grafik penjualan berdasarkan periode. Hanya pesanan berstatus Selesai dengan pembayaran yang telah dikonfirmasi Seller yang dihitung. Informasi harga modal dan laba hanya dapat diakses Seller pemilik warung.
+10. **Snapshot harga:** Setiap item pesanan menyimpan harga jual dan harga modal pada saat transaksi dibuat. Perubahan harga produk berikutnya tidak mengubah transaksi lama. Laporan menggunakan snapshot harga historis.
+11. **Fitur perangkat:** Aplikasi memanfaatkan kamera, galeri, GPS/lokasi, peta, penyimpanan lokal, dan notifikasi lokal sesuai kebutuhan fitur.
+
+**Catatan:** Persetujuan di atas merupakan kesepakatan aturan bisnis kelompok. Detail teknis seperti struktur tabel, transaksi atomik, mekanisme keamanan RLS, pencatatan pergerakan stok, dan transisi status secara terperinci tetap dibahas pada tahap perancangan arsitektur.
+
+> **Status dokumen:** Ide awal Lapakin telah ditinjau dan disetujui oleh seluruh lima anggota kelompok pada 17 Desember 2026. Dokumen ini menjadi dasar kebutuhan produk dalam `docs/PRD.md`. Rincian teknis implementasi tetap dibahas dan disepakati melalui `docs/ARCHITECTURE.md` sebelum pengembangan fitur dimulai.
