@@ -8,8 +8,13 @@ import '../../providers/cart_provider.dart';
 
 class CartScreen extends StatefulWidget {
   final bool isBuyer;
+  final bool showAppBar;
 
-  const CartScreen({super.key, required this.isBuyer});
+  const CartScreen({
+    super.key,
+    required this.isBuyer,
+    this.showAppBar = true,
+  });
 
   @override
   State<CartScreen> createState() => _CartScreenState();
@@ -35,15 +40,8 @@ class _CartScreenState extends State<CartScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: const Text('Keranjang Saya'),
-        backgroundColor: AppColors.background,
-        foregroundColor: AppColors.textPrimary,
-      ),
-      body: Consumer<CartProvider>(
-        builder: (context, provider, _) {
+    final body = Consumer<CartProvider>(
+      builder: (context, provider, _) {
           if (provider.isLoading && provider.items.isEmpty) {
             return const Center(
               child: CircularProgressIndicator(color: AppColors.primary),
@@ -109,7 +107,20 @@ class _CartScreenState extends State<CartScreen> {
             ],
           );
         },
+    );
+
+    if (!widget.showAppBar) {
+      return body;
+    }
+
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        title: const Text('Keranjang Saya'),
+        backgroundColor: AppColors.background,
+        foregroundColor: AppColors.textPrimary,
       ),
+      body: body,
     );
   }
 
@@ -417,7 +428,7 @@ class _CartScreenState extends State<CartScreen> {
 
   Widget _buildEmpty() {
     return const Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: EdgeInsets.all(24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -450,7 +461,7 @@ class _CartScreenState extends State<CartScreen> {
 
   Widget _buildError(CartProvider provider) {
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisSize: MainAxisSize.min,

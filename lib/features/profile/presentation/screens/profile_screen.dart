@@ -1,12 +1,21 @@
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../features/auth/providers/auth_provider.dart';
+import '../../../../features/cart/providers/cart_provider.dart';
+import '../../../../features/guest/presentation/screens/guest_home_screen.dart';
+import '../../../../features/notifications/providers/notification_provider.dart';
 import '../../providers/profile_provider.dart';
 
 class ProfileScreen extends StatefulWidget {
-  const ProfileScreen({super.key});
+  const ProfileScreen({
+    super.key,
+    this.showAppBar = true,
+  });
+
+  final bool showAppBar;
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -82,7 +91,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 return;
               }
 
-              Navigator.pop(dialogContext, _nameController.text.trim());
+              Navigator.pop(
+                dialogContext,
+                _nameController.text.trim(),
+              );
             },
             child: const Text('Simpan'),
           ),
@@ -107,12 +119,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
+  // ============================================================
+  // LOGOUT
+  // ============================================================
+
   Future<void> _handleLogout() async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('Keluar dari akun?'),
-        content: const Text('Apakah kamu yakin ingin logout dari Lapakin?'),
+        content: const Text(
+          'Apakah kamu yakin ingin logout dari Lapakin?',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
@@ -128,25 +146,55 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     if (confirmed != true || !mounted) return;
 
-    final success = await context.read<AuthProvider>().logout();
+    // Simpan referensi Provider sebelum proses async
+    final authProvider = context.read<AuthProvider>();
+    final profileProvider = context.read<ProfileProvider>();
+    final notificationProvider = context.read<NotificationProvider>();
+    final cartProvider = context.read<CartProvider>();
+
+    final success = await authProvider.logout();
 
     if (!mounted) return;
 
     if (success) {
-      context.read<ProfileProvider>().clearProfile();
+      profileProvider.clearProfile();
 
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Berhasil logout.')));
+      await notificationProvider.stopListening();
 
-      Navigator.of(context).popUntil((route) => route.isFirst);
+      if (!mounted) return;
+
+      notificationProvider.clear();
+
+      await cartProvider.loadGuestCart();
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Berhasil logout.'),
+        ),
+      );
+
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(
+          builder: (_) => const GuestHomeScreen(),
+        ),
+        (route) => false,
+      );
     } else {
-      final message =
-          context.read<AuthProvider>().errorMessage ?? 'Gagal logout.';
+      final message = authProvider.errorMessage ?? 'Gagal logout.';
 
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(message)));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(message),
+        ),
+      );
     }
   }
+
+  // ============================================================
+  // INFO CARD
+  // ============================================================
 
   Widget _buildInfoCard({
     required IconData icon,
@@ -158,11 +206,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
       child: ListTile(
         leading: CircleAvatar(
           backgroundColor: AppColors.background,
-          child: Icon(icon, color: AppColors.primary),
+          child: Icon(
+            icon,
+            color: AppColors.primary,
+          ),
         ),
         title: Text(
           label,
-          style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+          style: const TextStyle(
+            fontSize: 12,
+            color: AppColors.textSecondary,
+          ),
         ),
         subtitle: Text(
           value,
@@ -176,102 +230,124 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
+  // ============================================================
+  // BUILD
+  // ============================================================
+
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<ProfileProvider>();
 
-    return Scaffold(
-      appBar: AppBar(title: const Text('Profil Saya')),
-      body: SafeArea(
-        child: RefreshIndicator(
-          onRefresh: provider.loadProfile,
-          child: ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              const SizedBox(height: 16),
-              const CircleAvatar(
-                radius: 42,
-                backgroundColor: AppColors.background,
-                child: Icon(
-                  Icons.person_rounded,
-                  size: 48,
-                  color: AppColors.primary,
-                ),
-              ),
-              const SizedBox(height: 16),
-              Text(
-                'Informasi Akun',
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-              const SizedBox(height: 24),
+    final body = SafeArea(
+      child: RefreshIndicator(
+        onRefresh: provider.loadProfile,
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            const SizedBox(height: 16),
 
-              if (provider.isLoading)
-                const Padding(
-                  padding: EdgeInsets.all(32),
-                  child: Center(child: CircularProgressIndicator()),
-                )
-              else if (provider.errorMessage != null)
-                Column(
-                  children: [
-                    Text(
-                      provider.errorMessage!,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.error,
-                      ),
+            const CircleAvatar(
+              radius: 42,
+              backgroundColor: AppColors.background,
+              child: Icon(
+                Icons.person_rounded,
+                size: 48,
+                color: AppColors.primary,
+              ),
+            ),
+
+            const SizedBox(height: 16),
+
+            Text(
+              'Informasi Akun',
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+
+            const SizedBox(height: 24),
+
+            if (provider.isLoading)
+              const Padding(
+                padding: EdgeInsets.all(32),
+                child: Center(
+                  child: CircularProgressIndicator(),
+                ),
+              )
+            else if (provider.errorMessage != null)
+              Column(
+                children: [
+                  Text(
+                    provider.errorMessage!,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
                     ),
-                    const SizedBox(height: 12),
-                    FilledButton(
-                      onPressed: provider.loadProfile,
-                      child: const Text('Coba Lagi'),
-                    ),
-                  ],
-                )
-              else if (provider.profile != null) ...[
-                _buildInfoCard(
-                  icon: Icons.person_outline,
-                  label: 'Nama Lengkap',
-                  value: provider.profile!['full_name'] as String,
-                ),
-                _buildInfoCard(
-                  icon: Icons.email_outlined,
-                  label: 'Email',
-                  value: provider.email ?? '-',
-                ),
-                _buildInfoCard(
-                  icon: Icons.badge_outlined,
-                  label: 'Jenis Akun',
-                  value: provider.profile!['role'] == 'seller'
-                      ? 'Seller - Pemilik Warung'
-                      : 'Buyer - Pembeli',
-                ),
-                const SizedBox(height: 8),
-                FilledButton.icon(
-                  onPressed: _handleEditProfile,
-                  icon: const Icon(Icons.edit_outlined),
-                  label: const Text('Edit Profil'),
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size.fromHeight(50),
                   ),
-                ),
-              ],
+                  const SizedBox(height: 12),
+                  FilledButton(
+                    onPressed: provider.loadProfile,
+                    child: const Text('Coba Lagi'),
+                  ),
+                ],
+              )
+            else if (provider.profile != null) ...[
+              _buildInfoCard(
+                icon: Icons.person_outline,
+                label: 'Nama Lengkap',
+                value: provider.profile!['full_name'] as String,
+              ),
 
-              const SizedBox(height: 24),
+              _buildInfoCard(
+                icon: Icons.email_outlined,
+                label: 'Email',
+                value: provider.email ?? '-',
+              ),
 
-              OutlinedButton.icon(
-                onPressed: _handleLogout,
-                icon: const Icon(Icons.logout),
-                label: const Text('Logout'),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.cancelled,
-                  minimumSize: const Size.fromHeight(52),
+              _buildInfoCard(
+                icon: Icons.badge_outlined,
+                label: 'Jenis Akun',
+                value: provider.profile!['role'] == 'seller'
+                    ? 'Seller - Pemilik Warung'
+                    : 'Buyer - Pembeli',
+              ),
+
+              const SizedBox(height: 8),
+
+              FilledButton.icon(
+                onPressed: _handleEditProfile,
+                icon: const Icon(Icons.edit_outlined),
+                label: const Text('Edit Profil'),
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size.fromHeight(50),
                 ),
               ),
             ],
-          ),
+
+            const SizedBox(height: 24),
+
+            OutlinedButton.icon(
+              onPressed: _handleLogout,
+              icon: const Icon(Icons.logout),
+              label: const Text('Logout'),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppColors.cancelled,
+                minimumSize: const Size.fromHeight(52),
+              ),
+            ),
+          ],
         ),
       ),
+    );
+
+    if (!widget.showAppBar) {
+      return body;
+    }
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Profil Saya'),
+      ),
+      body: body,
     );
   }
 }
