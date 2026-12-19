@@ -3,9 +3,13 @@ import 'package:provider/provider.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../shared/models/product.dart';
 import '../../../../shared/widgets/app_empty_state.dart';
 import '../../../auth/providers/auth_provider.dart';
-import '../../../orders/presentation/screens/buyer_order_detail_screen.dart';
+import '../../../inventory/presentation/screens/inventory_screen.dart';
+import '../../../inventory/providers/inventory_provider.dart';
+import '../../../products/presentation/screens/product_form_screen.dart';
+import '../../../products/providers/product_provider.dart';
 import '../../data/models/notification_model.dart';
 import '../../providers/notification_provider.dart';
 
@@ -61,43 +65,39 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     return '$day $month $year, $hour:$minute';
   }
 
-  IconData _iconForEvent(String eventKey) {
-    if (eventKey == 'payment_status:paid') {
-      return Icons.payments_outlined;
-    }
-    if (eventKey == 'order_status:cancelled') {
-      return Icons.cancel_outlined;
-    }
-    if (eventKey == 'order_status:completed') {
-      return Icons.check_circle_outline;
-    }
-    if (eventKey == 'order_status:in_delivery') {
-      return Icons.delivery_dining_outlined;
-    }
-    if (eventKey == 'order_status:ready_for_pickup') {
-      return Icons.storefront_outlined;
-    }
-    return Icons.receipt_long_outlined;
+  bool _isEmptyStock(NotificationModel item) {
+    return item.eventKey.startsWith('stock_empty') ||
+        item.title.toLowerCase().contains('habis');
   }
 
-  Color _colorForEvent(String eventKey) {
-    if (eventKey == 'payment_status:paid' ||
-        eventKey == 'order_status:completed') {
-      return AppColors.completed;
+  IconData _iconForEvent(NotificationModel item) {
+    if (_isEmptyStock(item)) {
+      return Icons.remove_shopping_cart_outlined;
     }
-    if (eventKey == 'order_status:cancelled') {
+    return Icons.warning_amber_rounded;
+  }
+
+  Color _colorForEvent(NotificationModel item) {
+    if (_isEmptyStock(item)) {
       return AppColors.cancelled;
     }
-    if (eventKey == 'order_status:in_delivery') {
-      return AppColors.delivery;
+    return AppColors.secondary;
+  }
+
+  Product? _findProductById(String? productId) {
+    if (productId == null || productId.isEmpty) return null;
+
+    final inventoryProducts = context.read<InventoryProvider>().products;
+    for (final p in inventoryProducts) {
+      if (p.id == productId) return p;
     }
-    if (eventKey == 'order_status:ready_for_pickup') {
-      return AppColors.ready;
+
+    final sellerProducts = context.read<ProductProvider>().products;
+    for (final p in sellerProducts) {
+      if (p.id == productId) return p;
     }
-    if (eventKey == 'order_status:processing') {
-      return AppColors.processing;
-    }
-    return AppColors.primary;
+
+    return null;
   }
 
   Future<void> _openNotification(NotificationModel item) async {
@@ -105,9 +105,25 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     await provider.markAsRead(item.id);
     if (!mounted) return;
 
+    var product = _findProductById(item.productId);
+    if (product == null && item.productId != null) {
+      await context.read<InventoryProvider>().loadMyProducts();
+      if (!mounted) return;
+      product = _findProductById(item.productId);
+    }
+
+    if (product != null) {
+      await Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => ProductFormScreen(product: product),
+        ),
+      );
+      return;
+    }
+
     await Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => BuyerOrderDetailScreen(orderId: item.orderId),
+        builder: (_) => const InventoryScreen(),
       ),
     );
   }
@@ -120,7 +136,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Notifikasi Pesanan'),
+        title: const Text('Notifikasi Stok'),
         actions: [
           if (provider.unreadCount > 0 && userId != null)
             TextButton(
@@ -156,10 +172,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 children: const [
                   SizedBox(height: 24),
                   AppEmptyState(
-                    title: 'Belum ada notifikasi',
+                    title: 'Belum ada notifikasi stok',
                     message:
-                        'Pembaruan status pesanan dan pembayaran akan '
-                        'muncul di sini.',
+                        'Peringatan saat stok produk tersisa 1 atau habis '
+                        'akan muncul di sini.',
                     icon: Icons.notifications_none_rounded,
                   ),
                 ],
@@ -177,7 +193,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               separatorBuilder: (_, _) => const SizedBox(height: 10),
               itemBuilder: (context, index) {
                 final item = provider.notifications[index];
-                final accent = _colorForEvent(item.eventKey);
+                final accent = _colorForEvent(item);
 
                 return Card(
                   color: item.isRead
@@ -207,7 +223,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                               borderRadius: BorderRadius.circular(10),
                             ),
                             child: Icon(
-                              _iconForEvent(item.eventKey),
+                              _iconForEvent(item),
                               color: accent,
                               size: 22,
                             ),
@@ -242,6 +258,18 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                                       ),
                                   ],
                                 ),
+                                if (item.productName != null &&
+                                    item.productName!.trim().isNotEmpty) ...[
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    'Produk: ${item.productName}',
+                                    style: const TextStyle(
+                                      color: AppColors.textSecondary,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ],
                                 const SizedBox(height: 4),
                                 Text(
                                   item.message,
@@ -251,12 +279,31 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                                   ),
                                 ),
                                 const SizedBox(height: 6),
-                                Text(
-                                  _formatDateTime(item.createdAt),
-                                  style: const TextStyle(
-                                    color: AppColors.textSecondary,
-                                    fontSize: 11,
-                                  ),
+                                Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text(
+                                      _formatDateTime(item.createdAt),
+                                      style: const TextStyle(
+                                        color: AppColors.textSecondary,
+                                        fontSize: 11,
+                                      ),
+                                    ),
+                                    if (!item.isRead)
+                                      InkWell(
+                                        onTap: () =>
+                                            provider.markAsRead(item.id),
+                                        child: const Text(
+                                          'Tandai dibaca',
+                                          style: TextStyle(
+                                            color: AppColors.primary,
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ),
+                                  ],
                                 ),
                               ],
                             ),
@@ -274,4 +321,3 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     );
   }
 }
-
